@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indiana I-485 Tracker</title>
+<meta name="description" content="Community tracker for Indiana I-485 green card filers at the USCIS Indianapolis Field Office: interview notices, approvals, wait-time estimates and a USCIS API code decoder.">
+<meta name="theme-color" content="#102a43">
+<meta property="og:title" content="Indiana I-485 Tracker">
+<meta property="og:description" content="Where are Indianapolis I-485 cases right now? Community timelines, estimates and USCIS code decoder.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23102a43%22/%3E%3Ccircle cx=%229%22 cy=%2216%22 r=%224%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2223%22 cy=%2216%22 r=%224%22 fill=%22%23ff7a5c%22/%3E%3Crect x=%2212%22 y=%2214.5%22 width=%228%22 height=%223%22 fill=%22%23ff7a5c%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, honest about uncertainty; a public-service tool for anxious filers.
+   IDEA: a transit route map — your case is a train, each milestone a station, spacing = typical days.
+   PICTURE: the route line across the first screen, stations placed at community medians.
+   COLOUR and TYPE: white ground, ink, signal red route, teal for official data; Public Sans.
+   LAYOUT: title + route on top, sticky tab row, one view per tab, calm single columns for forms. */
+:root{color-scheme:light;--bg:#f4f6f8;--card:#ffffff;--ink:#122033;--mut:#5a6878;--line:#e3e8ee;--soft:#eef2f6;--red:#e2553a;--teal:#0e7c78;--gold:#9a6400;--vio:#5b48c2;--hero:#102a43;--sh:0 1px 2px rgb(16 42 67/.06),0 4px 16px rgb(16 42 67/.06);--r:16px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1217;--card:#151c23;--ink:#e8eef4;--mut:#93a3b3;--line:#263240;--soft:#1b242d;--red:#ff7a5c;--teal:#4fd1c5;--gold:#f2b84b;--vio:#a597ff;--hero:#0a1a29}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1217;--card:#151c23;--ink:#e8eef4;--mut:#93a3b3;--line:#263240;--soft:#1b242d;--red:#ff7a5c;--teal:#4fd1c5;--gold:#f2b84b;--vio:#a597ff;--hero:#0a1a29}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--hero);color:#fff;--ink:#ffffff;--mut:#9fb3c8;--line:#2b4a66;--bg:var(--hero);--red:#ff7a5c;--teal:#56d6c9;padding-bottom:20px}
+.hero h1{color:#fff}.hero p{color:#c7d6e4}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#9fd9d1;margin-bottom:14px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:#56d6c9;box-shadow:0 0 0 4px rgb(86 214 201/.2)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.12;margin:0 0 10px;font-weight:800;text-wrap:balance;letter-spacing:-.015em}
+h3{font-size:18px;margin:34px 0 12px;font-weight:700}
+section>.wrap>p:first-of-type{color:var(--mut);font-size:17px}
+p{max-width:70ch}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+main .fig{background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
+main .fig>svg{inset:16px;width:calc(100% - 32px);height:calc(100% - 32px)}
+#route{min-height:230px;margin-top:8px}
+.legend-hero{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:#9fb3c8;margin-top:4px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);overflow-x:auto;max-width:1180px;margin:0 auto;scrollbar-width:none;background:none;box-shadow:none;border-radius:0}
+nav a{flex:none;padding:10px 16px;border-radius:99px;text-decoration:none;color:var(--mut);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;transition:background .15s,color .15s}
+nav a:hover{color:var(--ink);background:var(--soft)}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+section[hidden]{display:none}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--ink)}
+.kpi b{display:block;font-size:clamp(28px,4vw,38px);line-height:1.05;white-space:nowrap;letter-spacing:-.02em}
+.kpi .sm{color:var(--mut);line-height:1.45}
+.kpi .tag{align-self:flex-start}
+.kpi.off{border-top-color:var(--teal)}.kpi.com{border-top-color:var(--red)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.tag.off{background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
+.tag.com{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.tag.warn{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}
+.note{background:color-mix(in srgb,var(--gold) 9%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);padding:14px 18px;border-radius:12px;max-width:80ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{font-weight:600;color:var(--mut);font-size:13px;background:var(--soft)}
+thead th:first-child{border-top-left-radius:10px}thead th:last-child{border-top-right-radius:10px}
+tbody tr:hover td{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+main .scroll{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px;align-items:start}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+input,select,textarea,button{font:inherit;font-size:16px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 18%,transparent);outline:none}
+input[type=checkbox]{width:22px;min-height:22px;margin:0 10px 0 0;accent-color:var(--teal);box-shadow:none}
+.chk{font-weight:500;display:flex;align-items:center;margin:14px 0 4px}
+button{min-height:46px;padding:10px 20px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;transition:transform .1s,opacity .15s}
+button:hover{opacity:.9}button:active{transform:translateY(1px)}button:disabled{opacity:.5}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.form{max-width:680px}
+main .form{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:clamp(16px,3vw,28px)}
+main .form h3:first-child{margin-top:0}
+fieldset{border:0;padding:0;margin:22px 0 0;border-top:1px solid var(--line);padding-top:6px}
+legend{font-weight:700;font-size:13px;color:var(--mut);padding:10px 0 0}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 16px}
+.hint{display:block;font-size:13px;color:var(--mut);margin:4px 0 0;font-weight:400}
+.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:14px 0 4px}
+.filters label{margin:0;font-size:13px;color:var(--mut)}.filters select{width:auto;min-width:190px;margin-top:6px;color:var(--ink)}
+.code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:600;font-size:.95em}
+td.code{color:var(--teal)}
+.big{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin:8px 0;line-height:1.25}
+pre{background:var(--soft);padding:14px;border-radius:10px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;font-size:13px}
+.status{font-weight:600;margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin:8px 0 12px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+footer{background:var(--hero);color:#9fb3c8}
+
+.hpanel{margin-top:26px;background:linear-gradient(180deg,rgb(255 255 255/.06),rgb(255 255 255/.025));border:1px solid rgb(255 255 255/.09);border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 20px 50px rgb(0 0 0/.25)}
+.hp-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:84px}
+.hp-head b{display:block;font-size:17px;color:#fff}.hp-head span{font-size:13.5px;color:#9fb3c8}
+.keys{display:flex;gap:16px;flex-wrap:wrap}.keys span{display:flex;align-items:center;gap:7px;font-size:13px;color:#c7d6e4}
+.keys i{width:10px;height:10px;border-radius:50%}.k-com{background:#ff7a5c}.k-off{background:#56d6c9}
+.tl{position:relative;padding:0 4px}
+.track{position:relative;height:10px;border-radius:99px;background:rgb(255 255 255/.09)}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,rgb(255 122 92/.25),#ff7a5c);width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.eadband{position:absolute;top:-5px;bottom:-5px;border-radius:6px;background:rgb(86 214 201/.18);border:1px solid rgb(86 214 201/.55)}
+.eadband::after{content:"EAD (USCIS)";position:absolute;top:-22px;left:0;font-size:11.5px;color:#56d6c9;white-space:nowrap;font-weight:600}
+.mk{position:absolute;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#0f2235;border:2.5px solid #ff7a5c;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 4px rgb(16 42 67/.9);z-index:2}
+.mk.up{top:-26px}.mk.up2{top:-50px}.mk.up2::after{height:34px}.mk.up::after{content:"";position:absolute;top:100%;left:50%;width:2px;height:10px;background:#ff7a5c;transform:translateX(-50%)}
+.mk.start{border-color:#fff;background:#fff;width:16px;height:16px}
+.flag{position:absolute;top:-62px;bottom:-12px;width:2px;background:repeating-linear-gradient(#56d6c9 0 5px,transparent 5px 9px);z-index:1}
+.flag span{position:absolute;bottom:calc(100% + 4px);right:-2px;white-space:nowrap;font-size:12px;font-weight:700;color:#0b2233;background:#56d6c9;padding:3px 9px;border-radius:99px}
+.axis{position:relative;height:30px;margin-top:12px}
+.axis span{position:absolute;transform:translateX(-50%);font-size:12px;color:#9fb3c8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.axis span::before{content:"";position:absolute;left:50%;top:-10px;width:1px;height:6px;background:rgb(255 255 255/.25)}
+.tlLegend{list-style:none;margin:14px 0 0;padding:16px 0 0;border-top:1px solid rgb(255 255 255/.09);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px 22px}
+.tlLegend li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;font-size:14px;color:#e8eef4}
+.tlLegend .n{width:24px;height:24px;border-radius:50%;border:2px solid #ff7a5c;display:grid;place-items:center;font-size:11.5px;font-weight:700}
+.tlLegend .n.off{border-color:#56d6c9}.tlLegend .n.na{border-color:rgb(255 255 255/.25);border-style:dashed}
+.tlLegend em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tlLegend small{display:block;color:#9fb3c8;font-size:12px}
+#routeNote{margin:16px 0 0;color:#9fb3c8}
+@media(max-width:600px){.hp-head{margin-bottom:104px}.flag{top:-62px}.flag span{font-size:11px;padding:2px 7px}.mk{width:21px;height:21px;font-size:10.5px;border-width:2px}.mk.up{top:-22px}.mk.up2{top:-44px}.mk.up2::after{height:30px}.axis span.minor{display:none}.eadband::after{content:"EAD"}}
+@media(min-width:960px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:440px){.kpis{grid-template-columns:1fr}}
+/* progress bar */
+.progbox{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:20px clamp(14px,3vw,26px) 18px;margin:20px 0}
+.progtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.progtop b{font-size:17px}
+.meter{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin-bottom:22px}
+.meter>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),color-mix(in srgb,var(--teal) 70%,#7ee0d4));transition:width .8s ease}
+.prog{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.prog li{position:relative;text-align:center;padding:36px 4px 0;font-size:13px;line-height:1.35}
+.prog li::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:4px;background:var(--line)}
+.prog li:first-child::before{display:none}
+.prog li.done::before,.prog li.cur::before{background:var(--teal)}
+.prog .dot{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--card);border:3px solid var(--line);z-index:1;display:grid;place-items:center}
+.prog li.done .dot{background:var(--teal);border-color:var(--teal)}
+.prog li.done .dot::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:translate(0,-1px) rotate(45deg)}
+.prog li.cur .dot{border-color:var(--teal);box-shadow:0 0 0 6px color-mix(in srgb,var(--teal) 20%,transparent)}
+.prog li.cur .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--teal)}
+.prog li.skip .dot{border-style:dashed}
+.prog b{display:block;font-weight:600;font-size:13.5px}
+.prog li.todo b,.prog li.skip b{color:var(--mut)}
+.prog small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap}
+.prog li.cur small{color:var(--teal);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.prog li.cur .dot{animation:pulse 2s infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--teal) 6%,transparent)}}
+@media(max-width:640px){.prog{grid-template-columns:1fr}.prog li{text-align:left;padding:0 0 20px 42px;min-height:48px}.prog li::before{top:-50%;left:11px;right:auto;width:4px;height:100%}.prog li:first-child::before{display:none}.prog .dot{left:0;top:0;transform:none}.prog small{white-space:normal}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<span class="eyebrow">Indianapolis Field Office · Indiana filers</span>
+<h1>Where are Indianapolis I&#8209;485 cases right now?</h1>
+<p class="mut" style="margin:0">A community tracker for green card (adjustment of status) filers in Indiana, served by the USCIS Indianapolis Field Office. Official figures are marked <span class="tag off">USCIS / State Dept</span>; reports from filers are marked <span class="tag com">Community</span>.</p>
+<div class="hpanel">
+<div class="hp-head"><div><b>Typical wait from receipt notice</b><span>Months since USCIS received the I-485</span></div><div class="keys"><span><i class="k-com"></i>Community median</span><span><i class="k-off"></i>USCIS official</span></div></div>
+<div class="tl" role="img" aria-label="Typical months from receipt to each milestone"><div class="track"><div class="eadband" id="tlBand"></div><div class="fill" id="tlFill"></div><div id="tlMarks"></div><div class="flag" id="tlFlag"><span>USCIS 80% done · 24.5 mo</span></div></div><div class="axis" id="tlAxis"></div></div>
+<ol class="tlLegend" id="tlLegend"></ol>
+<p class="sm" id="routeNote"></p>
+</div>
+</div></header>
+<nav><div class="scroll" id="tabs">
+<a href="#now">Official picture</a><a href="#community">Who is moving</a><a href="#estimate">My estimate</a><a href="#add">Add my case</a><a href="#codes">API decoder</a><a href="#help">Keep it moving</a><a href="#about">Sources &amp; limits</a>
+</div></nav>
+
+<main>
+<!-- OFFICIAL -->
+<section id="v-now" class="band"><div class="wrap">
+<h2>Indianapolis is deciding far fewer cases than it receives</h2>
+<p>USCIS's own numbers show the Indianapolis office approved 448 I-485s in April–June 2026, against 2,196 received. A year earlier it approved 909. The backlog has roughly doubled since late 2023.</p>
+<div class="kpis">
+<div class="kpi off"><span class="tag off">USCIS</span><b>24.5 months</b><span class="sm">Time to complete 80% of I-485s at Indianapolis (published Nov 20, 2026)</span></div>
+<div class="kpi off"><span class="tag off">USCIS</span><b>12,853</b><span class="sm">I-485s pending at Indianapolis, June 30, 2026 (up from 9,844 a year earlier)</span></div>
+<div class="kpi off"><span class="tag off">USCIS</span><b>83%</b><span class="sm">Approval rate of decided cases, Apr–Jun 2026 (95.7% two years earlier)</span></div>
+<div class="kpi off"><span class="tag off">USCIS</span><b>12–16.5 mo</b><span class="sm">EAD (I-765 c9) range; advance parole range 26.5–34 mo (Oct 19, 2026)</span></div>
+</div>
+<h3>Received vs decided per quarter, Indianapolis I-485</h3>
+<div class="legend"><span><i style="background:var(--mut)"></i>Received</span><span><i style="background:var(--teal)"></i>Approved</span><span><i style="background:var(--red)"></i>Denied</span></div>
+<div class="fig" style="min-height:300px"><svg id="qSvg"></svg></div>
+<p class="sm mut">Source: USCIS quarterly I-485 field office reports, as compiled by VisaVerge. Jan–Mar 2024 and Oct–Dec 2025 not published there. Pending counts shift when files transfer between offices. Of the 12,853 pending, 51% are humanitarian, 29% family-based, 19% employment-based.</p>
+
+<h3>Visa Bulletin, December 2026</h3>
+<p>Your priority date (PD) must be earlier than the <b>Final Action Date</b> before USCIS can approve your I-485, no matter how fast Indianapolis is. For December 2026, USCIS uses the <b>Dates for Filing</b> chart to decide who may file. Immediate relatives of U.S. citizens have no PD wait.</p>
+<div class="scroll"><table id="vbTable"></table></div>
+<p class="sm mut">Source: U.S. Department of State, Visa Bulletin for December 2026. “C” means current. EB-4 excludes certain religious workers. Check <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">travel.state.gov</a> each month.</p>
+</div></section>
+
+<!-- COMMUNITY -->
+<section id="v-community" class="band" hidden><div class="wrap">
+<h2 id="comTitle">Which priority dates are getting interviews and approvals</h2>
+<div class="filters">
+<label>Category<select id="fCat"></select></label>
+<label>Country of chargeability<select id="fChg"></select></label>
+</div>
+<div id="comEmpty" class="note" hidden></div>
+<div class="kpis" id="comKpis"></div>
+<h3>Priority date vs date each milestone happened</h3>
+<div class="legend" id="pdLegend"></div>
+<div class="fig" style="min-height:320px"><svg id="pdSvg"></svg></div>
+<p class="sm mut">Each dot is one community report. Read across a column to see which PDs were reaching a step in that month. Immediate relatives (no PD) use their filing date.</p>
+<h3>Latest reported movement</h3>
+<div class="scroll"><table class="stack" id="recent"></table></div>
+<h3>Time from receipt notice to each step</h3>
+<div class="scroll"><table class="stack" id="stats"></table></div>
+<p class="sm mut">Estimated with Kaplan-Meier survival analysis, which counts cases still waiting as “at least this long” instead of dropping them. This avoids the common bias of averaging only finished cases, which makes waits look shorter than they are. “Not yet” means fewer than that share of reporters have reached the step. Fewer than 10 events: treat as anecdote.</p>
+</div></section>
+
+<!-- ESTIMATE -->
+<section id="v-estimate" class="band" hidden><div class="wrap">
+<h2>Estimate your own timeline</h2>
+<div class="grid2">
+<div class="form">
+<div class="row2">
+<label>Category<select id="eCat"></select></label>
+<label>Country of chargeability<select id="eChg"></select></label>
+</div>
+<div class="row2">
+<label>Receipt notice date<input type="date" id="eRec"></label>
+<label>Priority date<input type="date" id="ePd"><span class="hint">Leave empty for immediate relatives</span></label>
+</div>
+</div>
+<div id="eBulletin"></div>
+</div>
+<div id="eProg"></div>
+<div class="scroll"><table class="stack" id="eTable"></table></div>
+<p class="sm mut">Ranges are the middle 50% of community reports in your category (all categories if yours has under 10 reports). Official line uses the USCIS 80% time of 24.5 months. This is a statistical guess, not legal advice; individual cases vary widely.</p>
+</div></section>
+
+<!-- ADD -->
+<section id="v-add" class="band" hidden><div class="wrap">
+<h2>Add or update your case</h2>
+<p>Every report makes the estimates better for the next person. Report dates only. <b>Do not enter your name, A-number or full receipt number</b>: this page never asks for them.</p>
+<div id="myProg"></div>
+<form class="form" id="caseForm" autocomplete="off">
+<div class="row2">
+<label>Category *<select id="cat" required></select></label>
+<label>Country of chargeability *<select id="chg" required></select></label>
+</div>
+<div class="row2">
+<label>Receipt prefix<select id="pfx"></select><span class="hint">First 3 letters only</span></label>
+<label>Priority date<input type="date" id="pd"></label>
+</div>
+<div class="row2">
+<label>Date filed (mailed/submitted)<input type="date" id="filed"></label>
+<label>Receipt notice date *<input type="date" id="receipt" required></label>
+</div>
+<label>Biometrics appointment<input type="date" id="bio"></label>
+<label class="chk"><input type="checkbox" id="eadF" checked>I filed an I-765 (work permit / EAD)</label>
+<div class="row2"><label>EAD approved<input type="date" id="ead"></label><label>Advance parole approved<input type="date" id="ap"></label></div>
+<label class="chk"><input type="checkbox" id="apF" checked>I filed an I-131 (advance parole)</label>
+<label class="chk"><input type="checkbox" id="rfe">I received an RFE (request for evidence)</label>
+<div class="row2"><label>Interview notice received<input type="date" id="notice"></label><label>Interview date<input type="date" id="interview"></label></div>
+<label class="chk"><input type="checkbox" id="waived">Interview was waived</label>
+<div class="row2"><label>I-485 approved<input type="date" id="approved"></label><label>Green card received<input type="date" id="card"></label></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+<button type="submit" id="saveBtn">Save my case</button>
+<button type="button" class="ghost" id="delBtn" hidden>Delete my case</button>
+</div>
+<p class="status" id="formStatus" role="status"></p>
+</form>
+<div id="linkBox" hidden class="form" style="margin-top:18px">
+<h3>Your private edit link</h3>
+<p class="sm">Save this link. It's the only way to update or delete your case from another phone or browser. Anyone with it can edit your case, so don't post it publicly.</p>
+<pre id="editLink"></pre>
+<button type="button" id="copyBtn">Copy link</button> <span id="copyMsg" class="sm mut"></span>
+</div>
+<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input id="hp" tabindex="-1" autocomplete="off"></label></div>
+<p class="sm mut" style="margin-top:24px">Privacy: reports are public and anonymous. We store only the dates and choices above, never names, A-numbers, full receipt numbers, emails or IP-linked accounts. The site owner can hide spam or obviously wrong reports.</p>
+</div></section>
+
+<!-- CODES -->
+<section id="v-codes" class="band" hidden><div class="wrap">
+<h2>Read your USCIS case data in plain English</h2>
+<p>Your myUSCIS account has a hidden data page (JSON) for each case. It lists every internal event code, such as <span class="code">IAF</span> or <span class="code">FTA0</span>, and every notice. Paste it here to get a dated timeline with meanings. <b>It is read only inside your browser: nothing you paste is saved or sent anywhere, not even to this tracker.</b></p>
+<div class="grid2">
+<div class="form">
+<h3>1. Open your case data at USCIS</h3>
+<p class="sm">Sign in at my.uscis.gov in this browser first. Then type your receipt number to build the link. It stays on your device and only goes to USCIS.</p>
+<label for="rcpt">Receipt number</label><input id="rcpt" placeholder="IOE0123456789" autocapitalize="characters" spellcheck="false" autocomplete="off">
+<p id="rcptOut" class="sm" style="min-height:24px"></p>
+<p class="sm mut">Works mainly for cases filed online (IOE). Paper-filed cases may show little or nothing.</p>
+</div>
+<div class="form">
+<h3>2. Paste everything from that page</h3>
+<textarea id="json" rows="7" spellcheck="false" placeholder='Paste the text starting with { "data": ... }'></textarea>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" id="jsonBtn">Explain my case</button><button type="button" class="ghost" id="jsonClr">Clear</button></div>
+</div></div>
+<div id="jsonOut" style="margin:18px 0 8px"></div>
+<h3>Look up a single code</h3>
+<div class="form"><label for="codeIn">Code</label><input id="codeIn" placeholder="e.g. FTA0" autocapitalize="characters" spellcheck="false"></div>
+<div id="codeOut" style="margin:14px 0 26px;min-height:60px"></div>
+<div class="scroll"><table class="stack" id="codeTable"></table></div>
+<h3>Receipt number prefixes</h3>
+<div class="scroll"><table class="stack" id="pfxTable"></table></div>
+<div class="note" style="margin-top:18px"><b>Codes are not decisions.</b> A code can change with no change in your case, and USCIS's official status text and mailed notices are the only record. Treat “H008 means approved” and “three FTA0s means approval soon” as rumours: both have failed for some filers in 2026.</div>
+</div></section>
+
+<!-- HELP -->
+<section id="v-help" class="band" hidden><div class="wrap">
+<h2>Can you make your case move faster? Usually only after it's late</h2>
+<p>Most tools only ask USCIS to look at your file. None of them can make USCIS approve a case before a visa number is available, and none of them guarantees speed. Use them in this order.</p>
+<div class="form" style="margin:8px 0 22px"><label for="inqRec">Your I-485 receipt notice date</label><input type="date" id="inqRec"><div id="inqOut" style="margin-top:10px"></div></div>
+<div class="scroll"><table class="stack" id="steps"><thead><tr><th>Step</th><th>When it's allowed</th><th>What it really does</th><th>How</th></tr></thead><tbody>
+<tr><td><b>1. Check processing time and your inquiry date</b></td><td>Anytime</td><td>Tells you if your case is officially late. USCIS currently lists Indianapolis I-485s received on or before Aug 24, 2023 as outside normal processing time.</td><td><a href="https://egov.uscis.gov/processing-times/">USCIS processing times</a> → choose I-485, Indianapolis → “When can I ask about my case?”</td></tr>
+<tr><td><b>2. Service request (e-Request) or Contact Center</b></td><td>After your inquiry date, or for a missed notice, wrong address, typo, or a card not delivered</td><td>Creates a ticket that sends your file to an officer to review. Often gets a form reply; sometimes moves a stuck case.</td><td><a href="https://egov.uscis.gov/e-request/">e-Request</a>, or USCIS Contact Center 800-375-5283</td></tr>
+<tr><td><b>3. Expedite request</b></td><td>Anytime after the receipt notice, if you meet a criterion and have proof</td><td>USCIS decides at its discretion and won't explain. Criteria: severe financial loss, emergency or urgent humanitarian situation, nonprofit (IRS-designated) need, government interest, clear USCIS error. Needing a work permit alone generally does not qualify. Ask only once.</td><td><a href="https://www.uscis.gov/node/43424">How to request an expedite</a>: Contact Center or a secure message in your USCIS account</td></tr>
+<tr><td><b>4. Congressional inquiry</b></td><td>Best after you have a service request number that went unanswered</td><td>Your senator's or representative's caseworker asks USCIS's liaison about your case. It usually brings a status update, not a faster decision. In Aug 2026 a large group of members of Congress wrote to USCIS complaining that liaison replies are often generic or wrong. It costs nothing and can help a truly stuck file.</td><td>Indiana senators: <a href="https://www.banks.senate.gov/casework">Jim Banks casework</a>, <a href="https://www.young.senate.gov/">Todd Young</a>. Your House member: <a href="https://www.house.gov/representatives/find-your-representative">find by ZIP</a>. You'll sign a privacy release form.</td></tr>
+<tr><td><b>5. CIS Ombudsman (DHS Form 7001)</b></td><td>If USCIS hasn't fixed it 60 days after your service request (submitted within the last 90 days), or an approved expedite has had no action for 60 days</td><td>An independent DHS office asks USCIS to look again. It can't order a decision, pause deadlines, or help before your inquiry date. Expect a wait.</td><td><a href="https://www.dhs.gov/topic/cis-ombudsman/forms/7001">Case Assistance Request (Form 7001)</a></td></tr>
+<tr><td><b>6. Mandamus lawsuit</b></td><td>Last resort, for a case far beyond normal processing time with every step above tried</td><td>A federal suit asking a judge to order USCIS to decide. It often pushes USCIS to act, but it costs money, and USCIS may decide by denying if your case has weaknesses. Talk to an immigration attorney first.</td><td>Find an attorney: <a href="https://www.ailalawyer.com/">AILA lawyer search</a></td></tr>
+</tbody></table></div>
+<div class="note" style="margin-top:18px"><b>What doesn't help:</b> calling repeatedly, sending several e-Requests for the same issue, contacting multiple congressional offices at once, or paying anyone who promises a faster result. If your priority date isn't current on the Final Action chart, no request can produce an approval.</div>
+<p class="sm mut">Sources: USCIS expedite guidance and processing times; DHS CIS Ombudsman case-inquiry tip sheet; Aug 27, 2026 congressional letter to USCIS on liaison responses. Not legal advice.</p>
+</div></section>
+<!-- ABOUT -->
+<section id="v-about" class="band" hidden><div class="wrap">
+<h2>Where the numbers come from, and what they can't tell you</h2>
+<div class="grid2"><div>
+<h3>Official data used</h3>
+<ul>
+<li><a href="https://egov.uscis.gov/processing-times/">USCIS processing times</a> — Indianapolis I-485, 24.5 months (Nov 20, 2026); I-765/I-131 ranges (Oct 19, 2026).</li>
+<li><a href="https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data">USCIS quarterly I-485 field office data</a>, compiled by <a href="https://www.visaverge.com/uscis-field-offices/indiana/indianapolis/">VisaVerge</a>.</li>
+<li><a href="https://travel.state.gov/content/dam/visas/Bulletins/visabulletin_December2026_vF.pdf">Visa Bulletin, December 2026</a> and <a href="https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin">USCIS chart selection</a>.</li>
+<li>API code meanings: CLAIMS 3 and NIEM code tables as reported by <a href="https://permtracker.app/guides/uscis-silent-updates">PermTracker</a>, <a href="https://www.casestatusapi.com/guides/uscis-api-event-codes-decoder">CaseStatusAPI</a> and <a href="https://mycaseshub.com/uscis-api">MyCasesHub</a>.</li>
+</ul></div><div>
+<h3>Other trackers we don't copy</h3>
+<p>Reddit (r/USCIS, r/greencard), Trackitt, Lawfully, and similar sites hold many timelines, but their terms forbid copying or scraping their data, so none of it is imported here. Read them yourself, and if you posted your own case there, add it here too.</p>
+<ul><li><a href="https://www.reddit.com/r/USCIS/">r/USCIS</a></li><li><a href="https://www.trackitt.com/">Trackitt</a></li><li><a href="https://www.lawfully.com/">Lawfully</a></li></ul>
+</div></div>
+<h3>Limits</h3>
+<ul>
+<li><b>Self-reporting bias.</b> People with long or unusual waits post more. People who finish quickly often never report.</li>
+<li><b>Small samples.</b> Every community number shows its sample size. Under 10 reports, read it as anecdote.</li>
+<li><b>Nothing is verified.</b> Reports are not checked against USCIS records.</li>
+<li><b>Visa numbers come first.</b> If your PD is not current on the Final Action chart, Indianapolis cannot approve your case however fast it moves.</li>
+<li>This is not legal advice. For a case outside normal processing time, file a <a href="https://egov.uscis.gov/e-request/">USCIS service request</a> or contact your congressional office.</li>
+</ul>
+</div></section>
+</main>
+<footer class="band sm"><div class="wrap">Indiana I-485 Tracker · Community data, no names or receipt numbers collected · Official figures as of December 2026</div></footer>
+
+<script>
+const CONFIG={url:"",key:""}; // Supabase project URL and publishable (anon) key
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5;
+const now=new Date();const TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/DAY;
+const RX=/^\d{4}-\d{2}-\d{2}$/;
+const dn=s=>{if(!s||!RX.test(s))return null;const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/DAY};
+const ds=n=>{const d=new Date(n*DAY);return d.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'})};
+const mo=n=>{const d=new Date(n*DAY);return d.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',year:'numeric'})};
+const dur=d=>d==null?'—':d<60?`${Math.round(d)} days`:`${(d/30.44).toFixed(1)} mo`;
+
+const CATS=[['IR','Immediate relative of U.S. citizen'],['F1','Family F1'],['F2A','Family F2A'],['F2B','Family F2B'],['F3','Family F3'],['F4','Family F4'],['EB1','EB-1'],['EB2','EB-2 (incl. NIW)'],['EB3','EB-3'],['EW','EB-3 Other workers'],['EB4','EB-4'],['EB5','EB-5'],['ASY','Asylee / refugee'],['OTH','Other']];
+const CHG=[['ROW','All other countries'],['IN','India'],['CN','China (mainland)'],['MX','Mexico'],['PH','Philippines']];
+const PFX=['','IOE','MSC','NBC','LIN','SRC','WAC','EAC','YSC','Other'];
+const catName=k=>(CATS.find(c=>c[0]===k)||[,k])[1];
+const opts=(arr,all)=>(all?`<option value="">${all}</option>`:'')+arr.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');
+['#fCat','#eCat'].forEach(s=>$(s).innerHTML=opts(CATS,'All categories'));
+['#fChg','#eChg'].forEach(s=>$(s).innerHTML=opts(CHG,'All countries'));
+$('#cat').innerHTML=opts(CATS,'Choose…');$('#chg').innerHTML=opts(CHG);
+$('#pfx').innerHTML=PFX.map(p=>`<option value="${p}">${p||'Not sure'}</option>`).join('');
+
+/* ---------- Visa Bulletin Dec 2026 ---------- */
+const VB={
+fad:{F1:['22JAN21','22JAN21','22JAN21','22SEP08','01NOV13'],F2A:['22NOV26','22NOV26','22NOV26','22MAY26','22NOV26'],F2B:['22AUG20','22AUG20','22AUG20','15MAY10','01OCT13'],F3:['22OCT15','22OCT15','22OCT15','15JUL02','01AUG06'],F4:['22OCT12','22OCT12','15FEB07','22APR01','15MAY09'],EB1:['C','01AUG23','01FEB23','C','C'],EB2:['01APR25','01OCT21','01NOV13','01APR25','01APR25'],EB3:['15JUN24','22JAN22','22JAN14','15JUN24','15AUG23'],EW:['01JUN22','01OCT19','22JAN14','01JUN22','01JAN22'],EB4:['15DEC22','15DEC22','15DEC22','15DEC22','15DEC22'],EB5:['C','01JAN17','01DEC23','C','C']},
+dff:{F1:['01FEB21','01FEB21','01FEB21','01DEC08','22APR15'],F2A:['C','C','C','C','C'],F2B:['01SEP20','01SEP20','01SEP20','22MAR11','01OCT14'],F3:['01NOV15','01NOV15','01NOV15','01DEC02','22OCT06'],F4:['01NOV12','01NOV12','15AUG07','30APR01','15NOV09'],EB1:['C','01JUL24','01JUL24','C','C'],EB2:['15MAR26','01JAN23','15JAN15','15MAR26','15MAR26'],EB3:['01AUG24','01APR24','15JAN15','01AUG24','01JAN24'],EW:['01JUL22','01OCT20','15JAN15','01JUL22','01JUN22'],EB4:['01JAN25','01JAN25','01JAN25','01JAN25','01JAN25'],EB5:['C','01MAR21','01MAY24','C','C']}};
+const VBCOL=['ROW','CN','IN','MX','PH'];
+const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+const vbDay=s=>s==='C'?Infinity:Date.UTC(2000+ +s.slice(5),MON[s.slice(2,5)],+s.slice(0,2))/DAY;
+const vbTxt=s=>s==='C'?'Current':ds(vbDay(s));
+$('#vbTable').innerHTML=`<thead><tr><th>Category</th>${['All others','China','India','Mexico','Philippines'].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+
+Object.keys(VB.fad).map(k=>`<tr><td><b>${esc(catName(k))}</b></td>${VB.fad[k].map((v,i)=>`<td class="sm"><span style="white-space:nowrap">${vbTxt(v)}</span><br><span class="mut" style="white-space:nowrap">File: ${vbTxt(VB.dff[k][i])}</span></td>`).join('')}</tr>`).join('')+'</tbody>';
+
+/* ---------- Quarterly chart ---------- */
+const Q=[['Oct–Dec 23',1672,1701,168],['Apr–Jun 24',2010,2013,90],['Jul–Sep 24',1933,1805,106],['Oct–Dec 24',2410,1607,91],['Jan–Mar 25',2286,1441,89],['Apr–Jun 25',2743,909,116],['Jul–Sep 25',2429,1608,136],['Jan–Mar 26',2082,893,73],['Apr–Jun 26',2196,448,92]];
+const qs=$('#qSvg');
+const drawQ=()=>{const W=qs.clientWidth,H=qs.clientHeight;if(!W||H<80)return;const L=44,B=40,T=10,max=3000;const cw=(W-L)/Q.length,bw=Math.max(4,cw*.3);const y=v=>T+(H-B-T)*(1-v/max);let g='';
+for(const t of[0,1000,2000,3000])g+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${t?t/1000+'k':0}</text>`;
+Q.forEach(([lab,r,a,d],i)=>{const x=L+i*cw+cw/2;g+=`<rect x="${x-bw-1}" y="${y(r)}" width="${bw}" height="${y(0)-y(r)}" fill="var(--mut)" opacity=".55"><title>${lab}: ${r} received</title></rect><rect x="${x+1}" y="${y(a)}" width="${bw}" height="${y(0)-y(a)}" fill="var(--teal)"><title>${lab}: ${a} approved</title></rect><rect x="${x+1}" y="${y(a+d)}" width="${bw}" height="${y(a)-y(a+d)}" fill="var(--red)"><title>${lab}: ${d} denied</title></rect>`;
+if(W>=520||i%2===0)g+=`<text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="${W<520?10:12}" fill="var(--mut)">${W<520?lab.replace(/–\w+/,''):lab}</text>`});
+const last=Q[Q.length-1];g+=`<text x="${L+(Q.length-.5)*cw+bw+4}" y="${y(last[2]+last[3])-6}" text-anchor="end" font-size="12" font-weight="600" fill="var(--teal)">${last[2]} approved</text>`;
+qs.innerHTML=g};
+new ResizeObserver(drawQ).observe(qs);
+
+/* ---------- Codes ---------- */
+const CODES=[
+['IAF','Receipt letter emailed / case received','Start of the case; USCIS accepted it and opened a file.','Official table (NIEM)'],
+['IMAG','Biometrics appointment scheduled','A fingerprint and photo appointment notice was generated.','Filer reports'],
+['FNB','Fingerprints taken','Biometrics were captured at the support center.','Official table (NIEM)'],
+['FTA0','Database (background) checks received','Usually appears after biometrics, sometimes several times during a case. Does not by itself mean review is finishing.','Official table (CLAIMS 3, 2008)'],
+['FTA1','Unknown; seen around interviews, RFEs and long reviews','Filers disagree about what it means.','Rumour only'],
+['IKA','Initial evidence request (RFE) sent','USCIS asked for more documents. Check your mail and account for the deadline.','Official table (NIEM)'],
+['IK','Request for evidence sent','Same family as IKA.','Filer reports'],
+['HA','Response to request received','USCIS got your RFE response.','Official table (NIEM)'],
+['HAA','Response to request received','Variant of HA.','Filer reports'],
+['IP','Case transferred','File moved to another office, often to the local field office for interview.','Filer reports'],
+['FJ','Interview scheduled / notice ordered','An interview notice was issued. Watch your mail.','Official table (CLAIMS 3, 2008)'],
+['FVV','Visa number unavailable','Case is ready but waiting for the priority date to become current.','Filer reports'],
+['DA','Approved / approval notice ordered','A decision to approve was recorded.','Official table (NIEM)'],
+['SA','Approved','Reported on approved cases.','Filer reports'],
+['H008','Unclear; often appears with approvals','Reported on some unapproved cases in July 2026, so it is not a reliable approval sign.','Rumour only'],
+['EA','Denial notice ordered','A decision to deny was recorded. Talk to an attorney about options.','Official table (NIEM)']];
+const conf=c=>c.startsWith('Official')?'<span class="tag off">'+esc(c)+'</span>':c.startsWith('Filer')?'<span class="tag com">'+esc(c)+'</span>':'<span class="tag warn">'+esc(c)+'</span>';
+$('#codeTable').innerHTML='<thead><tr><th>Code</th><th>Meaning</th><th>What it usually tells you</th><th>Confidence</th></tr></thead><tbody>'+CODES.map(c=>`<tr><td class="code">${c[0]}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td>${conf(c[3])}</td></tr>`).join('')+'</tbody>';
+const PFXI=[['IOE','Filed online (USCIS ELIS electronic system)'],['MSC','National Benefits Center, Missouri (paper filings and many family cases)'],['NBC','National Benefits Center'],['LIN','Nebraska Service Center'],['SRC','Texas Service Center'],['WAC','California Service Center'],['EAC','Vermont Service Center'],['YSC','Potomac Service Center']];
+$('#pfxTable').innerHTML='<thead><tr><th>Prefix</th><th>Where it was received</th></tr></thead><tbody>'+PFXI.map(p=>`<tr><td class="code">${p[0]}</td><td>${p[1]}</td></tr>`).join('')+'</tbody>';
+$('#codeIn').addEventListener('input',e=>{const v=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');const o=$('#codeOut');
+if(!v){o.innerHTML='';return}
+if(/^[A-Z]{3}\d{6,}/.test(v)){o.innerHTML='<div class="note">That looks like a receipt number. Please don\'t share it here; type just the short code from the API history.</div>';return}
+const c=CODES.find(x=>x[0]===v);const p=PFXI.find(x=>x[0]===v);
+o.innerHTML=c?`<div class="big"><span class="code">${c[0]}</span> · ${esc(c[1])}</div><p style="margin:4px 0">${esc(c[2])}</p>${conf(c[3])}`:p?`<div class="big"><span class="code">${p[0]}</span> · receipt prefix</div><p>${p[1]}</p>`:`<p>No known meaning for <span class="code">${esc(v)}</span> yet. If you learn what it preceded in your case, add your case and compare timelines.</p>`});
+
+
+
+/* ---------- Progress bar ---------- */
+function prog(items,title){const n=items.length,done=items.filter(i=>i.s==='done'||i.s==='skip').length,cur=items.findIndex(i=>i.s==='cur');
+const pct=Math.round(100*(done+(cur>=0?.5:0))/n);
+return`<div class="progbox"><div class="progtop"><b>${esc(title)}</b><span class="sm mut">${cur>=0?`Step ${cur+1} of ${n} · ${esc(items[cur].l)}`:done===n?'All steps complete':''}</span></div><div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><ol class="prog" style="--n:${n}">${items.map(i=>`<li class="${i.s}"><span class="dot"></span><b>${esc(i.l)}</b><small>${esc(i.d||'')}</small></li>`).join('')}</ol></div>`}
+const PSTEPS=[['receipt','Received'],['bio','Biometrics','eadF'],['ead','EAD','eadF'],['notice','Interview notice'],['interview','Interview'],['approved','Approved'],['card','Green card']];
+function caseProg(c,title,pool,guess){const rec=dn(c.receipt);let curSet=false;
+const items=PSTEPS.map(([k,l,f])=>{const d=dn(c[k]);if(d!=null)return{l,s:'done',d:ds(d)};
+if(k==='ead'&&c.eadF===false)return{l,s:'skip',d:'Not filed'};if((k==='notice'||k==='interview')&&c.waived)return{l,s:'skip',d:'Waived'};
+let est='',ed=null;if(rec!=null){const r=km(pool,k,f);if(r.ev>=5&&r.q[.5]!=null){ed=rec+r.q[.5];est=(ed<TODAY?'expected ':'est. ')+mo(ed)}else if(k==='approved')est='USCIS 80% by '+mo(rec+745)}
+if(guess&&ed!=null&&ed<TODAY&&!curSet)return{l,s:'done',d:'likely done ~'+mo(ed)};
+if(!curSet){curSet=true;return{l,s:'cur',d:est||'Next'}}return{l,s:'todo',d:est}});
+return prog(items,title)}
+function renderMyProg(){const c=readForm();const el=$('#myProg');if(!c.receipt){el.innerHTML='';return}el.innerHTML=caseProg(c,'Your case so far',CASES)}
+
+/* ---------- Case JSON decoder ---------- */
+let _tw=0;const trackObs=new ResizeObserver(()=>{const w=$('.track').clientWidth;if(Math.abs(w-_tw)>4){_tw=w;renderRoute()}});trackObs.observe($('.track'));
+const RN=/^[A-Z]{3}\d{10}$/;
+$('#rcpt').addEventListener('input',e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');const o=$('#rcptOut');
+if(!v){o.textContent='';return}if(!RN.test(v)){o.textContent='A receipt number is 3 letters and 10 digits.';return}
+const a=document.createElement('a');a.href='https://my.uscis.gov/account/case-service/api/cases/'+v;a.textContent='Open my case data at USCIS ↗';a.target='_blank';a.rel='noopener';o.replaceChildren(a)});
+const NOT_KEYS=/receipt|name|alien|anumber|a_number|address|birth|email|phone|ssn|passport/i;
+function walk(v,fn,k){if(Array.isArray(v))v.forEach(x=>walk(x,fn,k));else if(v&&typeof v==='object'){fn(v,k);for(const kk of Object.keys(v))walk(v[kk],fn,kk)}}
+const pickDate=o=>{for(const k of Object.keys(o))if(/date|time|stamp|created/i.test(k)&&typeof o[k]==='string'){const d=new Date(o[k]);if(!isNaN(d))return{d,k}}return null};
+const pickCode=o=>{for(const k of Object.keys(o))if(/code/i.test(k)&&typeof o[k]==='string'&&/^[A-Z][A-Z0-9]{1,5}$/.test(o[k].trim()))return o[k].trim();return null};
+const loc=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function explain(){const out=$('#jsonOut');let j;try{j=JSON.parse($('#json').value)}catch(e){out.innerHTML='<div class="note">That isn\'t valid JSON. Copy the whole page, from the first { to the last }.</div>';return}
+const ev=[],nt=[],seen=new Set();let form='',sub='';
+walk(j,(o,parent)=>{if(typeof o.formType==='string'&&!form)form=o.formType;if(typeof o.submissionDate==='string'&&!sub)sub=o.submissionDate;
+const c=pickCode(o),d=pickDate(o);if(c&&d){const key=c+d.d.getTime();if(!seen.has(key)){seen.add(key);ev.push({c,d:d.d})}return}
+if(parent&&/notice/i.test(parent)&&d){const t=Object.entries(o).filter(([k,v])=>typeof v==='string'&&!NOT_KEYS.test(k)&&!/date|time|stamp|id$|url|link/i.test(k)&&v.length<80).map(([,v])=>v);nt.push({d:d.d,t:t.slice(0,2).join(' · ')||'Notice'})}});
+if(!ev.length&&!nt.length){out.innerHTML='<div class="note">No events found. Make sure you pasted the case data page, not the regular status page.</div>';return}
+ev.sort((a,b)=>a.d-b.d);nt.sort((a,b)=>a.d-b.d);const has=c=>ev.some(e=>e.c===c);const first=c=>ev.find(e=>e.c===c);
+const approved=has('DA')||has('SA')||nt.some(n=>/approv/i.test(n.t));const denied=has('EA')||nt.some(n=>/deni/i.test(n.t));const intv=has('FJ')||nt.some(n=>/interview/i.test(n.t));const rfe=has('IKA')||has('IK')||nt.some(n=>/evidence/i.test(n.t));
+let sum=denied?'The data shows a denial code or notice. Read your official notice and talk to an attorney.':approved?(intv?'Approved after an interview was scheduled.':'Approved with no interview code or notice, so the interview was likely waived.'):intv?'An interview appears to be scheduled. Watch your mail and account for the notice.':rfe?'USCIS asked for more evidence. Check the deadline on your notice.':has('FTA0')?'Background checks are recorded. No interview or decision code yet.':'Early stage: no background-check, interview or decision code yet.';
+const rows=ev.map(e=>{const k=CODES.find(x=>x[0]===e.c);return`<tr><td style="white-space:nowrap">${esc(e.d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</td><td class="code">${esc(e.c)}</td><td>${k?esc(k[1]):'<span class="mut">Unknown code</span>'}</td><td>${k?conf(k[3]):''}</td></tr>`}).join('');
+const nrows=nt.map(n=>`<li>${esc(n.d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))} · ${esc(n.t)}</li>`).join('');
+const dp=[['Received',first('IAF')],['Biometrics',first('FNB')||first('IMAG')],['Background checks',first('FTA0')],['Interview',first('FJ')],['Decision',first('DA')||first('SA')||first('EA')]];let cs=false;
+const ditems=dp.map(([l,e])=>{if(e)return{l,s:'done',d:e.d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};if(l==='Interview'&&approved)return{l,s:'skip',d:'Waived'};if(!cs){cs=true;return{l,s:'cur',d:'Next'}}return{l,s:'todo',d:''}});
+window._pre={receipt:(first('IAF')?loc(first('IAF').d):'')||(RX.test((sub||'').slice(0,10))?sub.slice(0,10):''),bio:first('FNB')?loc(first('FNB').d):'',notice:first('FJ')?loc(first('FJ').d):'',approved:(first('DA')||first('SA'))?loc((first('DA')||first('SA')).d):'',rfe};
+out.innerHTML=`<div class="kpis"><div class="kpi"><span class="sm mut">Form</span><b>${esc(form||'—')}</b></div><div class="kpi"><span class="sm mut">Events</span><b>${ev.length}</b></div><div class="kpi"><span class="sm mut">Notices</span><b>${nt.length}</b></div></div><p class="big">${esc(sum)}</p>${prog(ditems,'Your case from USCIS data')}
+<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Code</th><th>Likely meaning</th><th>Confidence</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="mut">No event codes found.</td></tr>'}</tbody></table></div>${nrows?`<h3>Notices</h3><ul>${nrows}</ul>`:''}
+<button type="button" id="preBtn" style="margin-top:10px">Use these dates in “Add my case”</button> <span class="sm mut">Only dates are copied, never your receipt number or name. Check them before saving.</span>`;
+$('#preBtn').addEventListener('click',()=>{const p=window._pre;for(const k of['receipt','bio','notice','approved'])if(p[k]&&!$('#'+k).value)$('#'+k).value=p[k];if(p.rfe)$('#rfe').checked=true;location.hash='add'})}
+$('#jsonBtn').addEventListener('click',explain);
+$('#jsonClr').addEventListener('click',()=>{$('#json').value='';$('#jsonOut').innerHTML='';window._pre=null});
+/* ---------- Inquiry date ---------- */
+const INQ=dn('2023-08-24');
+$('#inqRec').addEventListener('input',e=>{const r=dn(e.target.value),o=$('#inqOut');if(r==null){o.innerHTML='';return}
+o.innerHTML=r<=INQ?'<div class="note"><b>Your case is outside normal processing time.</b> You can submit a service request now (step 2), and escalate from there if it goes unanswered.</div>':`<div class="note">Not yet outside normal processing time. USCIS's current cutoff for Indianapolis is receipts on or before ${ds(INQ)}. That date moves as USCIS updates its times, so check again monthly. Until then, only an expedite (step 3) applies.</div>`});
+
+/* ---------- Community data ---------- */
+let CASES=[];let mine=null;
+const STEPS=[['bio','Biometrics','eadF'],['ead','EAD approved','eadF'],['ap','Advance parole approved','apF'],['notice','Interview notice'],['interview','Interview held'],['approved','I-485 approved'],['card','Green card received']];
+const start=c=>dn(c.receipt)??dn(c.filed);
+function km(list,key,flag){const pts=[];for(const c of list){const s=start(c);if(s==null)continue;if(flag&&c[flag]===false)continue;if((key==='notice'||key==='interview')&&c.waived)continue;const e=dn(c[key]);
+if(e!=null&&e>=s)pts.push([e-s,1]);else if(c.approved&&key!=='card'&&key!=='ead'&&key!=='ap')continue;else pts.push([Math.max(0,TODAY-s),0])}
+pts.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);let S=1,n=pts.length;const q={};let i=0;
+while(i<pts.length){const t=pts[i][0];let d=0,r=0;while(i<pts.length&&pts[i][0]===t){d+=pts[i][1];r++;i++}if(d){S*=1-d/n;for(const p of[.25,.5,.75])if(q[p]==null&&S<=1-p)q[p]=t}n-=r}
+return{ev:pts.filter(p=>p[1]).length,pend:pts.filter(p=>!p[1]).length,q}}
+const filt=(cat,chg)=>CASES.filter(c=>(!cat||c.cat===cat)&&(!chg||c.chg===chg));
+const COLS={notice:'var(--gold)',interview:'var(--vio)',approved:'var(--teal)',card:'var(--red)'};
+
+function renderRoute(){const MO=30.44;
+const st=[['bio','Biometrics','eadF'],['ead','EAD approved','eadF'],['notice','Interview notice'],['interview','Interview'],['approved','I-485 approved'],['card','Green card']].map(([k,l,f])=>{const r=km(CASES,k,f);return{l,d:r.ev>=5?r.q[.5]:null,n:r.ev}});
+const known=st.filter(x=>x.d!=null);const maxMo=Math.max(30,Math.ceil(Math.max(0,...known.map(x=>x.d/MO))/6)*6+6);const pc=m=>(100*m/maxMo).toFixed(2)+'%';
+$('#tlAxis').innerHTML=Array.from({length:maxMo/6+1},(_,i)=>i*6).map(m=>`<span class="${m%12?'minor':''}" style="left:${pc(m)}">${m?m+' mo':'Receipt'}</span>`).join('');
+$('#tlBand').style.left=pc(12);$('#tlBand').style.width=pc(4.5);$('#tlFlag').style.left=pc(24.5);
+const ap=st[4];$('#tlFill').style.width=ap.d!=null?pc(ap.d/MO):'0';
+const TW=$('.track').clientWidth||800,gap=window.innerWidth<600?24:30;const lanes=[gap*0.6,-1e9,-1e9];const marks=['<div class="mk start" style="left:0"></div>'];
+st.forEach((x,i)=>{if(x.d==null)return;const px=TW*(x.d/MO)/maxMo;let li=lanes.findIndex(v=>px-v>=gap);if(li<0)li=lanes.indexOf(Math.min(...lanes));lanes[li]=px;marks.push(`<div class="mk${['',' up',' up up2'][li]}" style="left:${pc(x.d/MO)}" title="${esc(x.l)}: ${dur(x.d)}">${i+1}</div>`)});
+$('#tlMarks').innerHTML=marks.join('');
+$('#tlLegend').innerHTML=st.map((x,i)=>`<li><span class="n${x.d==null?' na':''}">${i+1}</span><span>${esc(x.l)}<small>${x.d!=null?'Community · '+x.n+' reports':x.n>=5?'Under half have reached it ('+x.n+' so far)':x.n?'Need '+(5-x.n)+' more reports':'No reports yet'}</small></span><em>${x.d!=null?dur(x.d):'—'}</em></li>`).join('')+
+`<li><span class="n off">E</span><span>EAD range<small>USCIS official</small></span><em>12–16.5 mo</em></li><li><span class="n off">✓</span><span>80% of I-485s decided<small>USCIS official, Indianapolis</small></span><em>24.5 mo</em></li>`;
+$('#routeNote').textContent=CASES.length?`Based on ${CASES.length} community reports. Medians count people still waiting, so they aren't biased short.`:'No community reports yet. Numbered markers appear as Indiana filers add their cases.'}
+
+
+
+function renderCommunity(){const cat=$('#fCat').value,chg=$('#fChg').value;const L=filt(cat,chg);
+$('#comEmpty').hidden=L.length>0;$('#comEmpty').textContent=CASES.length?'No reports match these filters yet.':'No community reports yet. Be the first: add your case, and the charts here fill in.';
+const cnt=k=>L.filter(c=>dn(c[k])!=null).length;
+$('#comKpis').innerHTML=[['Reports',L.length],['Interview notices',cnt('notice')],['Approved',cnt('approved')],['Cards received',cnt('card')]].map(([t,v])=>`<div class="kpi com"><span class="tag com">Community</span><b>${v}</b><span class="sm">${t}</span></div>`).join('');
+$('#pdLegend').innerHTML=Object.entries(COLS).map(([k,c])=>`<span><i style="background:${c}"></i>${STEPS.find(s=>s[0]===k)[1]}</span>`).join('');
+drawPd();
+const ev=[];for(const c of L)for(const k of['notice','interview','approved','card']){const d=dn(c[k]);if(d!=null)ev.push({d,k,c})}
+ev.sort((a,b)=>b.d-a.d);
+$('#recent').innerHTML='<thead><tr><th>Date</th><th>Step</th><th>Category</th><th>Priority date</th><th>Waited since receipt</th></tr></thead><tbody>'+(ev.slice(0,15).map(e=>{const s=start(e.c);return`<tr><td style="white-space:nowrap">${ds(e.d)}</td><td>${esc(STEPS.find(x=>x[0]===e.k)[1])}</td><td>${esc(catName(e.c.cat))} · ${esc(e.c.chg)}</td><td style="white-space:nowrap">${dn(e.c.pd)!=null?mo(dn(e.c.pd)):'—'}</td><td class="n">${s!=null?dur(e.d-s):'—'}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Nothing reported yet.</td></tr>')+'</tbody>';
+$('#stats').innerHTML='<thead><tr><th>Step</th><th class="n">Reached</th><th class="n">Still waiting</th><th class="n">25% by</th><th class="n">Median</th><th class="n">75% by</th></tr></thead><tbody>'+STEPS.map(s=>{const r=km(L,s[0],s[2]);const f=p=>r.q[p]!=null?dur(r.q[p]):r.ev?'not yet':'—';return`<tr><td>${s[1]}${r.ev&&r.ev<10?' <span class="tag warn">small sample</span>':''}</td><td class="n">${r.ev}</td><td class="n">${r.pend}</td><td class="n">${f(.25)}</td><td class="n"><b>${f(.5)}</b></td><td class="n">${f(.75)}</td></tr>`}).join('')+'</tbody>'}
+function drawPd(){const svg=$('#pdSvg');const W=svg.clientWidth,H=svg.clientHeight;if(!W||H<80)return;const L0=filt($('#fCat').value,$('#fChg').value);
+const pts=[];for(const c of L0){const p=dn(c.pd)??dn(c.filed)??dn(c.receipt);if(p==null)continue;for(const k of Object.keys(COLS)){const d=dn(c[k]);if(d!=null)pts.push({x:d,y:p,k})}}
+if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)" font-size="14">Dots appear as people report interview notices, interviews, approvals and cards.</text>`;return}
+const L=W<520?58:78,B=34,T=12,R=12;const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);let x0=Math.min(...xs)-15,x1=Math.max(...xs,TODAY)+15,y0=Math.min(...ys)-30,y1=Math.max(...ys)+30;
+const X=v=>L+(W-L-R)*(v-x0)/(x1-x0),Y=v=>T+(H-B-T)*(1-(v-y0)/(y1-y0));let g='';
+for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4,xv=x0+(x1-x0)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${mo(v)}</text>`;if(W>=520||i%2===0)g+=`<text x="${X(xv)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="var(--mut)">${mo(xv)}</text>`}
+g+=`<text x="${L}" y="${T}" font-size="11" fill="var(--mut)">PD ↑</text>`;
+for(const p of pts)g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="${COLS[p.k]}" opacity=".85"><title>${STEPS.find(s=>s[0]===p.k)[1]} ${ds(p.x)}, PD ${ds(p.y)}</title></circle>`;
+svg.innerHTML=g}
+const pdObs=new ResizeObserver(drawPd);pdObs.observe($('#pdSvg'));
+['#fCat','#fChg'].forEach(s=>$(s).addEventListener('change',renderCommunity));
+
+/* ---------- Estimate ---------- */
+function renderEstimate(){const cat=$('#eCat').value,chg=$('#eChg').value||'ROW',rec=dn($('#eRec').value),pd=dn($('#ePd').value);
+let L=filt(cat,''),scope=cat?catName(cat):'all categories';if(cat&&L.filter(c=>dn(c.approved)!=null||dn(c.notice)!=null).length<10){L=CASES;scope='all categories (too few in yours)'}
+let bul='';if(cat&&VB.fad[cat]){const ci=VBCOL.indexOf(chg),f=VB.fad[cat][ci];const fd=vbDay(f);
+bul=`<div class="note"><b>Visa Bulletin check (Dec 2026)</b><br>Final Action Date for ${esc(catName(cat))}, ${esc(CHG.find(c=>c[0]===chg)[1])}: <b>${vbTxt(f)}</b>.<br>`+(pd==null?'Enter your priority date to check.':pd<fd?'Your PD is current: a visa number is available now.':`Your PD is <b>not current</b>. USCIS cannot approve your I-485 until the Final Action Date passes ${ds(pd)}, which can take months or years regardless of Indianapolis's speed.`)+'</div>'}
+else if(cat==='IR')bul='<div class="note">Immediate relatives have no visa number wait. Your timing depends only on USCIS processing.</div>';
+$('#eBulletin').innerHTML=bul;const blocked=cat&&VB.fad[cat]&&pd!=null&&pd>=vbDay(VB.fad[cat][VBCOL.indexOf(chg)]);
+const rows=STEPS.map(s=>{const r=km(L,s[0],s[2]);const a=r.q[.25],m=r.q[.5],b=r.q[.75];let est='—';
+if(rec!=null&&m!=null&&r.ev>=5)est=`${ds(rec+(a??m))} – ${b!=null?ds(rec+b):'later'}`;else if(r.ev<5)est=`<span class="mut">Need ${5-r.ev} more report${5-r.ev>1?'s':''}</span>`;
+if(blocked&&(s[0]==='approved'||s[0]==='card'))est+='<br><span class="tag warn">Waits for your PD to be current</span>';return`<tr><td>${s[1]}</td><td>${est}</td><td class="n">${m!=null?dur(m):'—'}</td><td class="n">${r.ev}</td></tr>`});
+rows.push(`<tr><td><b>Official USCIS benchmark</b> <span class="tag off">USCIS</span></td><td>${rec!=null?'80% of cases decided by '+ds(rec+745):'Enter your receipt date'}</td><td class="n">24.5 mo</td><td class="n">—</td></tr>`);
+$('#eProg').innerHTML=rec!=null?caseProg({receipt:$('#eRec').value},'Your estimated journey',L,true):'';
+$('#eTable').innerHTML=`<caption class="sm mut" style="caption-side:bottom;text-align:left;padding-top:6px">Based on ${esc(scope)}.</caption><thead><tr><th>Step</th><th>Likely window (middle 50%)</th><th class="n">Median wait</th><th class="n">Reports</th></tr></thead><tbody>${rows.join('')}</tbody>`}
+['#eCat','#eChg','#eRec','#ePd'].forEach(s=>$(s).addEventListener('input',renderEstimate));
+try{const sv=JSON.parse(localStorage.getItem('in485est')||'{}');for(const k of['eCat','eChg','eRec','ePd'])if(sv[k])$('#'+k).value=sv[k]}catch(e){}
+['#eCat','#eChg','#eRec','#ePd'].forEach(s=>$(s).addEventListener('change',()=>{try{localStorage.setItem('in485est',JSON.stringify({eCat:$('#eCat').value,eChg:$('#eChg').value,eRec:$('#eRec').value,ePd:$('#ePd').value}))}catch(e){}}));
+
+function renderAll(){renderRoute();renderCommunity();renderEstimate();renderMyProg()}
+$('#caseForm').addEventListener('input',()=>renderMyProg());
+
+/* ---------- Form ---------- */
+const DF=['pd','filed','receipt','bio','ead','ap','notice','interview','approved','card'];const BF=['eadF','apF','rfe','waived'];
+function clean(o){const c={cat:CATS.some(x=>x[0]===o.cat)?o.cat:'OTH',chg:CHG.some(x=>x[0]===o.chg)?o.chg:'ROW',pfx:PFX.includes(o.pfx)?o.pfx:''};
+for(const k of DF)c[k]=typeof o[k]==='string'&&RX.test(o[k])&&dn(o[k])<=TODAY+400?o[k]:'';for(const k of BF)c[k]=!!o[k];return c}
+const readForm=()=>{const o={cat:$('#cat').value,chg:$('#chg').value,pfx:$('#pfx').value};for(const k of DF)o[k]=$('#'+k).value;for(const k of BF)o[k]=$('#'+k).checked;return clean(o)};
+const fillForm=c=>{$('#cat').value=c.cat;$('#chg').value=c.chg;$('#pfx').value=c.pfx||'';for(const k of DF)$('#'+k).value=c[k]||'';for(const k of BF)$('#'+k).checked=!!c[k]};
+function check(c){if(!c.cat||!c.receipt)return'Please choose a category and enter your receipt notice date.';const r=dn(c.receipt);for(const k of['bio','ead','ap','notice','interview','approved','card'])if(c[k]&&dn(c[k])<r)return`${STEPS.find(s=>s[0]===k)[1]} is before your receipt date. Please check it.`;if(c.card&&!c.approved)return'Please add your approval date too.';return''}
+let EDIT=null;try{EDIT=JSON.parse(localStorage.getItem('in485edit')||'null')}catch(e){}
+const saveEdit=e=>{EDIT=e;try{e?localStorage.setItem('in485edit',JSON.stringify(e)):localStorage.removeItem('in485edit')}catch(x){}};
+const linkFor=e=>location.origin+location.pathname+'#edit='+e.id+'.'+e.token;
+function showLink(){if(!EDIT){$('#linkBox').hidden=true;return}$('#editLink').textContent=linkFor(EDIT);$('#linkBox').hidden=false;$('#delBtn').hidden=false;$('#saveBtn').textContent='Update my case'}
+$('#caseForm').addEventListener('submit',async e=>{e.preventDefault();const c=readForm();if(!$('#cat').value){$('#formStatus').textContent='Please choose a category.';return}const err=check(c);if(err){$('#formStatus').textContent=err;return}
+if($('#hp').value)return;if(!API.ok){$('#formStatus').textContent='Saving is not switched on yet. Please try again later.';return}
+$('#saveBtn').disabled=true;$('#formStatus').textContent='Saving…';
+try{if(EDIT){await API.rpc('update_case',{p_id:EDIT.id,p_token:EDIT.token,p:toDb(c)})}else{const r=await API.rpc('submit_case',{p:toDb(c)});const row=Array.isArray(r)?r[0]:r;saveEdit({id:row.case_id,token:row.edit_token})}
+mine=c;showLink();$('#formStatus').textContent='Saved. Thank you — the charts now include your case.';await loadCases()}
+catch(x){$('#formStatus').textContent=x&&x.msg?x.msg:'Could not save right now. Please try again in a minute.'}
+$('#saveBtn').disabled=false});
+$('#delBtn').addEventListener('click',async()=>{if($('#delBtn').dataset.sure!=='1'){$('#delBtn').dataset.sure='1';$('#delBtn').textContent='Tap again to delete';return}
+try{await API.rpc('delete_case',{p_id:EDIT.id,p_token:EDIT.token});saveEdit(null);mine=null;$('#caseForm').reset();$('#delBtn').hidden=true;$('#linkBox').hidden=true;$('#saveBtn').textContent='Save my case';$('#formStatus').textContent='Your case was removed.';await loadCases()}catch(x){$('#formStatus').textContent='Could not delete right now.'}$('#delBtn').dataset.sure='';$('#delBtn').textContent='Delete my case'});
+$('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#editLink').textContent);$('#copyMsg').textContent='Copied.'}catch(e){$('#copyMsg').textContent='Select the link above and copy it.'}});
+
+/* ---------- Routing ---------- */
+const VIEWS=['now','community','estimate','add','codes','help','about'];
+function route(){const em=location.hash.match(/^#edit=([0-9a-f-]{36})\.([0-9a-f]{32,64})$/);if(em){saveEdit({id:em[1],token:em[2]});history.replaceState(null,'',location.pathname+'#add');setTimeout(loadMine,0)}const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'now';for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
+document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+requestAnimationFrame(()=>{drawQ();drawPd()})}
+addEventListener('hashchange',()=>{route();if(VIEWS.includes(location.hash.slice(1)))$('nav').scrollIntoView({block:'start'})});route();renderAll();
+
+/* ---------- Database (Supabase) ---------- */
+const DBK=['pd','filed','receipt','bio','ead','ap','notice','interview','approved','card'];
+function toDb(c){const o={cat:c.cat,chg:c.chg,pfx:c.pfx||null,ead_f:c.eadF,ap_f:c.apF,rfe:c.rfe,waived:c.waived};for(const k of DBK)o[k]=c[k]||null;return o}
+function fromDb(r){const o={cat:r.cat,chg:r.chg,pfx:r.pfx||'',eadF:r.ead_f,apF:r.ap_f,rfe:r.rfe,waived:r.waived};for(const k of DBK)o[k]=r[k]||'';return clean(o)}
+async function req(path,opt){const r=await fetch(CONFIG.url+'/rest/v1/'+path,Object.assign({headers:Object.assign({apikey:CONFIG.key,'Content-Type':'application/json'},CONFIG.key.startsWith('eyJ')?{Authorization:'Bearer '+CONFIG.key}:{})},opt));
+if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const err=new Error(m);err.msg=/^[A-Z][^<>]{0,140}$/.test(m)?m:'';throw err}return r.status===204?null:r.json()}
+const API={ok:!!(CONFIG.url&&CONFIG.key),rpc:(fn,body)=>req('rpc/'+fn,{method:'POST',body:JSON.stringify(body)})};
+async function loadCases(){if(!API.ok){$('#routeNote').textContent='Community reports are not connected yet. Official figures are shown.';return}
+const timer=setTimeout(()=>{$('#routeNote').textContent='Community data is slow to load. Official figures are still shown.'},10000);
+try{const rows=await req('cases_public?select=*&limit=5000',{method:'GET'});clearTimeout(timer);CASES=rows.map(fromDb).filter(c=>start(c)!=null);renderAll()}
+catch(e){clearTimeout(timer);$('#routeNote').textContent='Community data could not be loaded. Official figures are still shown.'}}
+async function loadMine(){if(!EDIT||!API.ok)return;try{const r=await API.rpc('get_my_case',{p_id:EDIT.id,p_token:EDIT.token});const row=Array.isArray(r)?r[0]:r;if(row){mine=fromDb(row);fillForm(mine);showLink();renderMyProg()}else{saveEdit(null)}}catch(e){}}
+loadCases();loadMine();
+}
+</script>
+</body>
+</html>
