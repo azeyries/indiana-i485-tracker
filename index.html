@@ -194,6 +194,7 @@ footer{background:var(--hero);color:#9fb3c8}
 <div class="filters">
 <label>Category<select id="fCat"></select></label>
 <label>Country of chargeability<select id="fChg"></select></label>
+<label class="chk" style="margin:0 0 10px"><input type="checkbox" id="fConf">Only cases confirmed at Indianapolis</label>
 </div>
 <div id="comEmpty" class="note" hidden></div>
 <div class="kpis" id="comKpis"></div>
@@ -240,6 +241,11 @@ footer{background:var(--hero);color:#9fb3c8}
 <label>Country of chargeability *<select id="chg" required></select></label>
 </div>
 <div class="row2">
+<label>Which office has your case? *<select id="fo" required><option value="">Choose…</option><option value="IND_NOTICE">Indianapolis, shown on my USCIS notice or account</option><option value="IND_LIVE">I live in Indiana; no office shown yet</option><option value="OTHER">Another field office</option></select></label>
+<label>First 3 digits of your ZIP code *<input id="zip3" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" placeholder="462" autocomplete="off" required><span class="hint">Checked, never stored. Indiana ZIPs start 460–479.</span></label>
+</div>
+<label class="chk"><input type="checkbox" id="attest" required>My I-485 is being handled by the USCIS Indianapolis Field Office, and these dates are my own</label>
+<div class="row2">
 <label>Receipt prefix<select id="pfx"></select><span class="hint">First 3 letters only</span></label>
 <label>Priority date<input type="date" id="pd"></label>
 </div>
@@ -268,7 +274,7 @@ footer{background:var(--hero);color:#9fb3c8}
 <button type="button" id="copyBtn">Copy link</button> <span id="copyMsg" class="sm mut"></span>
 </div>
 <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input id="hp" tabindex="-1" autocomplete="off"></label></div>
-<p class="sm mut" style="margin-top:24px">Privacy: reports are public and anonymous. We store only the dates and choices above, never names, A-numbers, full receipt numbers, emails or IP-linked accounts. The site owner can hide spam or obviously wrong reports.</p>
+<p class="sm mut" style="margin-top:24px">Privacy: reports are public and anonymous. We store only the dates and choices above (not your ZIP), never names, A-numbers, full receipt numbers, emails or IP-linked accounts. The site owner can hide spam or obviously wrong reports.</p>
 </div></section>
 
 <!-- CODES -->
@@ -342,7 +348,7 @@ footer{background:var(--hero);color:#9fb3c8}
 <footer class="band sm"><div class="wrap">Indiana I-485 Tracker · Community data, no names or receipt numbers collected · Official figures as of December 2026</div></footer>
 
 <script>
-const CONFIG={url:"",key:""}; // Supabase project URL and publishable (anon) key
+const CONFIG={url:"https://jnyyskdjopghawuamccc.supabase.co",key:"sb_publishable_YJsnk4Lz_XCDhwqkTt6DWw_W_Vv_nSK"}; // Supabase project URL and publishable (anon) key
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -475,7 +481,7 @@ if(e!=null&&e>=s)pts.push([e-s,1]);else if(c.approved&&key!=='card'&&key!=='ead'
 pts.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);let S=1,n=pts.length;const q={};let i=0;
 while(i<pts.length){const t=pts[i][0];let d=0,r=0;while(i<pts.length&&pts[i][0]===t){d+=pts[i][1];r++;i++}if(d){S*=1-d/n;for(const p of[.25,.5,.75])if(q[p]==null&&S<=1-p)q[p]=t}n-=r}
 return{ev:pts.filter(p=>p[1]).length,pend:pts.filter(p=>!p[1]).length,q}}
-const filt=(cat,chg)=>CASES.filter(c=>(!cat||c.cat===cat)&&(!chg||c.chg===chg));
+const filt=(cat,chg)=>CASES.filter(c=>(!cat||c.cat===cat)&&(!chg||c.chg===chg)&&(!($('#fConf')&&$('#fConf').checked)||c.fo==='IND_NOTICE'));
 const COLS={notice:'var(--gold)',interview:'var(--vio)',approved:'var(--teal)',card:'var(--red)'};
 
 function renderRoute(){const MO=30.44;
@@ -513,7 +519,7 @@ g+=`<text x="${L}" y="${T}" font-size="11" fill="var(--mut)">PD ↑</text>`;
 for(const p of pts)g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="${COLS[p.k]}" opacity=".85"><title>${STEPS.find(s=>s[0]===p.k)[1]} ${ds(p.x)}, PD ${ds(p.y)}</title></circle>`;
 svg.innerHTML=g}
 const pdObs=new ResizeObserver(drawPd);pdObs.observe($('#pdSvg'));
-['#fCat','#fChg'].forEach(s=>$(s).addEventListener('change',renderCommunity));
+['#fCat','#fChg','#fConf'].forEach(s=>$(s).addEventListener('change',renderCommunity));
 
 /* ---------- Estimate ---------- */
 function renderEstimate(){const cat=$('#eCat').value,chg=$('#eChg').value||'ROW',rec=dn($('#eRec').value),pd=dn($('#ePd').value);
@@ -537,16 +543,17 @@ $('#caseForm').addEventListener('input',()=>renderMyProg());
 
 /* ---------- Form ---------- */
 const DF=['pd','filed','receipt','bio','ead','ap','notice','interview','approved','card'];const BF=['eadF','apF','rfe','waived'];
-function clean(o){const c={cat:CATS.some(x=>x[0]===o.cat)?o.cat:'OTH',chg:CHG.some(x=>x[0]===o.chg)?o.chg:'ROW',pfx:PFX.includes(o.pfx)?o.pfx:''};
+function clean(o){const c={cat:CATS.some(x=>x[0]===o.cat)?o.cat:'OTH',chg:CHG.some(x=>x[0]===o.chg)?o.chg:'ROW',pfx:PFX.includes(o.pfx)?o.pfx:'',fo:['IND_NOTICE','IND_LIVE'].includes(o.fo)?o.fo:(o.fo==='OTHER'?'OTHER':'')};
 for(const k of DF)c[k]=typeof o[k]==='string'&&RX.test(o[k])&&dn(o[k])<=TODAY+400?o[k]:'';for(const k of BF)c[k]=!!o[k];return c}
-const readForm=()=>{const o={cat:$('#cat').value,chg:$('#chg').value,pfx:$('#pfx').value};for(const k of DF)o[k]=$('#'+k).value;for(const k of BF)o[k]=$('#'+k).checked;return clean(o)};
-const fillForm=c=>{$('#cat').value=c.cat;$('#chg').value=c.chg;$('#pfx').value=c.pfx||'';for(const k of DF)$('#'+k).value=c[k]||'';for(const k of BF)$('#'+k).checked=!!c[k]};
+const readForm=()=>{const o={cat:$('#cat').value,chg:$('#chg').value,pfx:$('#pfx').value,fo:$('#fo').value};for(const k of DF)o[k]=$('#'+k).value;for(const k of BF)o[k]=$('#'+k).checked;return clean(o)};
+const fillForm=c=>{$('#fo').value=c.fo||'';$('#attest').checked=true;$('#cat').value=c.cat;$('#chg').value=c.chg;$('#pfx').value=c.pfx||'';for(const k of DF)$('#'+k).value=c[k]||'';for(const k of BF)$('#'+k).checked=!!c[k]};
+function gate(c){if(c.fo==='OTHER')return'This tracker only covers the Indianapolis Field Office. Thanks for checking, but reports from other offices would skew Indiana estimates.';if(!c.fo)return'Please choose which office has your case.';const z=+$('#zip3').value;if(!/^\d{3}$/.test($('#zip3').value)||z<460||z>479)return'This tracker is for Indiana residents (ZIP codes starting 460–479).';if(!$('#attest').checked)return'Please confirm your case is at the Indianapolis Field Office.';return''}
 function check(c){if(!c.cat||!c.receipt)return'Please choose a category and enter your receipt notice date.';const r=dn(c.receipt);for(const k of['bio','ead','ap','notice','interview','approved','card'])if(c[k]&&dn(c[k])<r)return`${STEPS.find(s=>s[0]===k)[1]} is before your receipt date. Please check it.`;if(c.card&&!c.approved)return'Please add your approval date too.';return''}
 let EDIT=null;try{EDIT=JSON.parse(localStorage.getItem('in485edit')||'null')}catch(e){}
 const saveEdit=e=>{EDIT=e;try{e?localStorage.setItem('in485edit',JSON.stringify(e)):localStorage.removeItem('in485edit')}catch(x){}};
 const linkFor=e=>location.origin+location.pathname+'#edit='+e.id+'.'+e.token;
 function showLink(){if(!EDIT){$('#linkBox').hidden=true;return}$('#editLink').textContent=linkFor(EDIT);$('#linkBox').hidden=false;$('#delBtn').hidden=false;$('#saveBtn').textContent='Update my case'}
-$('#caseForm').addEventListener('submit',async e=>{e.preventDefault();const c=readForm();if(!$('#cat').value){$('#formStatus').textContent='Please choose a category.';return}const err=check(c);if(err){$('#formStatus').textContent=err;return}
+$('#caseForm').addEventListener('submit',async e=>{e.preventDefault();const c=readForm();if(!$('#cat').value){$('#formStatus').textContent='Please choose a category.';return}const err=gate(c)||check(c);if(err){$('#formStatus').textContent=err;return}
 if($('#hp').value)return;if(!API.ok){$('#formStatus').textContent='Saving is not switched on yet. Please try again later.';return}
 $('#saveBtn').disabled=true;$('#formStatus').textContent='Saving…';
 try{if(EDIT){await API.rpc('update_case',{p_id:EDIT.id,p_token:EDIT.token,p:toDb(c)})}else{const r=await API.rpc('submit_case',{p:toDb(c)});const row=Array.isArray(r)?r[0]:r;saveEdit({id:row.case_id,token:row.edit_token})}
@@ -566,8 +573,8 @@ addEventListener('hashchange',()=>{route();if(VIEWS.includes(location.hash.slice
 
 /* ---------- Database (Supabase) ---------- */
 const DBK=['pd','filed','receipt','bio','ead','ap','notice','interview','approved','card'];
-function toDb(c){const o={cat:c.cat,chg:c.chg,pfx:c.pfx||null,ead_f:c.eadF,ap_f:c.apF,rfe:c.rfe,waived:c.waived};for(const k of DBK)o[k]=c[k]||null;return o}
-function fromDb(r){const o={cat:r.cat,chg:r.chg,pfx:r.pfx||'',eadF:r.ead_f,apF:r.ap_f,rfe:r.rfe,waived:r.waived};for(const k of DBK)o[k]=r[k]||'';return clean(o)}
+function toDb(c){const o={fo:c.fo,zip3:$('#zip3').value,cat:c.cat,chg:c.chg,pfx:c.pfx||null,ead_f:c.eadF,ap_f:c.apF,rfe:c.rfe,waived:c.waived};for(const k of DBK)o[k]=c[k]||null;return o}
+function fromDb(r){const o={fo:r.fo,cat:r.cat,chg:r.chg,pfx:r.pfx||'',eadF:r.ead_f,apF:r.ap_f,rfe:r.rfe,waived:r.waived};for(const k of DBK)o[k]=r[k]||'';return clean(o)}
 async function req(path,opt){const r=await fetch(CONFIG.url+'/rest/v1/'+path,Object.assign({headers:Object.assign({apikey:CONFIG.key,'Content-Type':'application/json'},CONFIG.key.startsWith('eyJ')?{Authorization:'Bearer '+CONFIG.key}:{})},opt));
 if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const err=new Error(m);err.msg=/^[A-Z][^<>]{0,140}$/.test(m)?m:'';throw err}return r.status===204?null:r.json()}
 const API={ok:!!(CONFIG.url&&CONFIG.key),rpc:(fn,body)=>req('rpc/'+fn,{method:'POST',body:JSON.stringify(body)})};
