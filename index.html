@@ -222,18 +222,21 @@ footer{background:var(--hero);color:#9fb3c8}
 <label>Receipt notice date<input type="date" id="eRec"></label>
 <label>Priority date<input type="date" id="ePd"><span class="hint">Leave empty for immediate relatives</span></label>
 </div>
+<label class="chk"><input type="checkbox" id="eEad" checked>I applied for a work permit (EAD)</label>
+<label class="chk"><input type="checkbox" id="eAp" checked>I applied for advance parole</label>
 </div>
-<div id="eBulletin"></div>
 </div>
-<div id="eProg"></div>
-<div class="scroll"><table class="stack" id="eTable"></table></div>
-<p class="sm mut">Ranges are the middle 50% of community reports in your category (all categories if yours has under 10 reports). Official line uses the USCIS 80% time of 24.5 months. This is a statistical guess, not legal advice; individual cases vary widely.</p>
+<div id="eSrc"></div>
+
+</div>
+<div id="eOut"></div>
 </div></section>
 
 <!-- ADD -->
 <section id="v-add" class="band" hidden><div class="wrap">
 <h2>Add or update your case</h2>
-<p>Every report makes the estimates better for the next person. Report dates only. <b>Do not enter your name, A-number or full receipt number</b>: this page never asks for them.</p>
+<div class="note" style="margin-bottom:14px"><b>Still waiting? Please add your case too.</b> Every Indianapolis filer counts, not only people who were approved. You only need your category, office, ZIP and receipt notice date. Leave later steps blank and come back to update them. Cases that are still waiting are what keep the estimates honest.</div>
+<p>Report dates only. <b>Do not enter your name, A-number or full receipt number</b>: this page never asks for them.</p>
 <div id="myProg"></div>
 <form class="form" id="caseForm" autocomplete="off">
 <div class="row2">
@@ -273,6 +276,7 @@ footer{background:var(--hero);color:#9fb3c8}
 <pre id="editLink"></pre>
 <button type="button" id="copyBtn">Copy link</button> <span id="copyMsg" class="sm mut"></span>
 </div>
+<div id="addEst"></div>
 <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input id="hp" tabindex="-1" autocomplete="off"></label></div>
 <p class="sm mut" style="margin-top:24px">Privacy: reports are public and anonymous. We store only the dates and choices above (not your ZIP), never names, A-numbers, full receipt numbers, emails or IP-linked accounts. The site owner can hide spam or obviously wrong reports.</p>
 </div></section>
@@ -426,15 +430,15 @@ o.innerHTML=c?`<div class="big"><span class="code">${c[0]}</span> · ${esc(c[1])
 function prog(items,title){const n=items.length,done=items.filter(i=>i.s==='done'||i.s==='skip').length,cur=items.findIndex(i=>i.s==='cur');
 const pct=Math.round(100*(done+(cur>=0?.5:0))/n);
 return`<div class="progbox"><div class="progtop"><b>${esc(title)}</b><span class="sm mut">${cur>=0?`Step ${cur+1} of ${n} · ${esc(items[cur].l)}`:done===n?'All steps complete':''}</span></div><div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><ol class="prog" style="--n:${n}">${items.map(i=>`<li class="${i.s}"><span class="dot"></span><b>${esc(i.l)}</b><small>${esc(i.d||'')}</small></li>`).join('')}</ol></div>`}
-const PSTEPS=[['receipt','Received'],['bio','Biometrics','eadF'],['ead','EAD','eadF'],['notice','Interview notice'],['interview','Interview'],['approved','Approved'],['card','Green card']];
+const PSTEPS=[['receipt','Received'],['bio','Biometrics'],['ead','EAD','eadF'],['ap','Advance parole','apF'],['notice','Interview notice'],['interview','Interview'],['approved','Approved'],['card','Green card']];
 function caseProg(c,title,pool,guess){const rec=dn(c.receipt);let curSet=false;
 const items=PSTEPS.map(([k,l,f])=>{const d=dn(c[k]);if(d!=null)return{l,s:'done',d:ds(d)};
-if(k==='ead'&&c.eadF===false)return{l,s:'skip',d:'Not filed'};if((k==='notice'||k==='interview')&&c.waived)return{l,s:'skip',d:'Waived'};
+if(f&&c[f]===false)return{l,s:'skip',d:'Not applied'};if((k==='notice'||k==='interview')&&c.waived)return{l,s:'skip',d:'Waived'};
 let est='',ed=null;if(rec!=null){const r=km(pool,k,f);if(r.ev>=5&&r.q[.5]!=null){ed=rec+r.q[.5];est=(ed<TODAY?'expected ':'est. ')+mo(ed)}else if(k==='approved')est='USCIS 80% by '+mo(rec+745)}
 if(guess&&ed!=null&&ed<TODAY&&!curSet)return{l,s:'done',d:'likely done ~'+mo(ed)};
 if(!curSet){curSet=true;return{l,s:'cur',d:est||'Next'}}return{l,s:'todo',d:est}});
 return prog(items,title)}
-function renderMyProg(){const c=readForm();const el=$('#myProg');if(!c.receipt){el.innerHTML='';return}el.innerHTML=caseProg(c,'Your case so far',CASES)}
+function renderMyProg(){const c=readForm();const el=$('#myProg');if(!c.receipt||mine){el.innerHTML='';return}el.innerHTML=caseProg(c,'Your case so far',CASES)}
 
 /* ---------- Case JSON decoder ---------- */
 let _tw=0;const trackObs=new ResizeObserver(()=>{const w=$('.track').clientWidth;if(Math.abs(w-_tw)>4){_tw=w;renderRoute()}});trackObs.observe($('.track'));
@@ -474,7 +478,7 @@ o.innerHTML=r<=INQ?'<div class="note"><b>Your case is outside normal processing 
 
 /* ---------- Community data ---------- */
 let CASES=[];let mine=null;
-const STEPS=[['bio','Biometrics','eadF'],['ead','EAD approved','eadF'],['ap','Advance parole approved','apF'],['notice','Interview notice'],['interview','Interview held'],['approved','I-485 approved'],['card','Green card received']];
+const STEPS=[['bio','Biometrics'],['ead','EAD approved','eadF'],['ap','Advance parole approved','apF'],['notice','Interview notice'],['interview','Interview held'],['approved','I-485 approved'],['card','Green card received']];
 const start=c=>dn(c.receipt)??dn(c.filed);
 function km(list,key,flag){const pts=[];for(const c of list){const s=start(c);if(s==null)continue;if(flag&&c[flag]===false)continue;if((key==='notice'||key==='interview')&&c.waived)continue;const e=dn(c[key]);
 if(e!=null&&e>=s)pts.push([e-s,1]);else if(c.approved&&key!=='card'&&key!=='ead'&&key!=='ap')continue;else pts.push([Math.max(0,TODAY-s),0])}
@@ -485,7 +489,7 @@ const filt=(cat,chg)=>CASES.filter(c=>(!cat||c.cat===cat)&&(!chg||c.chg===chg)&&
 const COLS={notice:'var(--gold)',interview:'var(--vio)',approved:'var(--teal)',card:'var(--red)'};
 
 function renderRoute(){const MO=30.44;
-const st=[['bio','Biometrics','eadF'],['ead','EAD approved','eadF'],['notice','Interview notice'],['interview','Interview'],['approved','I-485 approved'],['card','Green card']].map(([k,l,f])=>{const r=km(CASES,k,f);return{l,d:r.ev>=5?r.q[.5]:null,n:r.ev}});
+const st=[['bio','Biometrics'],['ead','EAD approved','eadF'],['notice','Interview notice'],['interview','Interview'],['approved','I-485 approved'],['card','Green card']].map(([k,l,f])=>{const r=km(CASES,k,f);return{l,d:r.ev>=5?r.q[.5]:null,n:r.ev}});
 const known=st.filter(x=>x.d!=null);const maxMo=Math.max(30,Math.ceil(Math.max(0,...known.map(x=>x.d/MO))/6)*6+6);const pc=m=>(100*m/maxMo).toFixed(2)+'%';
 $('#tlAxis').innerHTML=Array.from({length:maxMo/6+1},(_,i)=>i*6).map(m=>`<span class="${m%12?'minor':''}" style="left:${pc(m)}">${m?m+' mo':'Receipt'}</span>`).join('');
 $('#tlBand').style.left=pc(12);$('#tlBand').style.width=pc(4.5);$('#tlFlag').style.left=pc(24.5);
@@ -502,7 +506,7 @@ $('#routeNote').textContent=CASES.length?`Based on ${CASES.length} community rep
 function renderCommunity(){const cat=$('#fCat').value,chg=$('#fChg').value;const L=filt(cat,chg);
 $('#comEmpty').hidden=L.length>0;$('#comEmpty').textContent=CASES.length?'No reports match these filters yet.':'No community reports yet. Be the first: add your case, and the charts here fill in.';
 const cnt=k=>L.filter(c=>dn(c[k])!=null).length;
-$('#comKpis').innerHTML=[['Reports',L.length],['Interview notices',cnt('notice')],['Approved',cnt('approved')],['Cards received',cnt('card')]].map(([t,v])=>`<div class="kpi com"><span class="tag com">Community</span><b>${v}</b><span class="sm">${t}</span></div>`).join('');
+$('#comKpis').innerHTML=[['Reports',L.length],['Still waiting',L.filter(c=>dn(c.approved)==null).length],['Interview notices',cnt('notice')],['Approved',cnt('approved')]].map(([t,v])=>`<div class="kpi com"><span class="tag com">Community</span><b>${v}</b><span class="sm">${t}</span></div>`).join('');
 $('#pdLegend').innerHTML=Object.entries(COLS).map(([k,c])=>`<span><i style="background:${c}"></i>${STEPS.find(s=>s[0]===k)[1]}</span>`).join('');
 drawPd();
 const ev=[];for(const c of L)for(const k of['notice','interview','approved','card']){const d=dn(c[k]);if(d!=null)ev.push({d,k,c})}
@@ -522,29 +526,64 @@ const pdObs=new ResizeObserver(drawPd);pdObs.observe($('#pdSvg'));
 ['#fCat','#fChg','#fConf'].forEach(s=>$(s).addEventListener('change',renderCommunity));
 
 /* ---------- Estimate ---------- */
-function renderEstimate(){const cat=$('#eCat').value,chg=$('#eChg').value||'ROW',rec=dn($('#eRec').value),pd=dn($('#ePd').value);
-let L=filt(cat,''),scope=cat?catName(cat):'all categories';if(cat&&L.filter(c=>dn(c.approved)!=null||dn(c.notice)!=null).length<10){L=CASES;scope='all categories (too few in yours)'}
-let bul='';if(cat&&VB.fad[cat]){const ci=VBCOL.indexOf(chg),f=VB.fad[cat][ci];const fd=vbDay(f);
-bul=`<div class="note"><b>Visa Bulletin check (Dec 2026)</b><br>Final Action Date for ${esc(catName(cat))}, ${esc(CHG.find(c=>c[0]===chg)[1])}: <b>${vbTxt(f)}</b>.<br>`+(pd==null?'Enter your priority date to check.':pd<fd?'Your PD is current: a visa number is available now.':`Your PD is <b>not current</b>. USCIS cannot approve your I-485 until the Final Action Date passes ${ds(pd)}, which can take months or years regardless of Indianapolis's speed.`)+'</div>'}
-else if(cat==='IR')bul='<div class="note">Immediate relatives have no visa number wait. Your timing depends only on USCIS processing.</div>';
-$('#eBulletin').innerHTML=bul;const blocked=cat&&VB.fad[cat]&&pd!=null&&pd>=vbDay(VB.fad[cat][VBCOL.indexOf(chg)]);
-const rows=STEPS.map(s=>{const r=km(L,s[0],s[2]);const a=r.q[.25],m=r.q[.5],b=r.q[.75];let est='—';
-if(rec!=null&&m!=null&&r.ev>=5)est=`${ds(rec+(a??m))} – ${b!=null?ds(rec+b):'later'}`;else if(r.ev<5)est=`<span class="mut">Need ${5-r.ev} more report${5-r.ev>1?'s':''}</span>`;
-if(blocked&&(s[0]==='approved'||s[0]==='card'))est+='<br><span class="tag warn">Waits for your PD to be current</span>';return`<tr><td>${s[1]}</td><td>${est}</td><td class="n">${m!=null?dur(m):'—'}</td><td class="n">${r.ev}</td></tr>`});
-rows.push(`<tr><td><b>Official USCIS benchmark</b> <span class="tag off">USCIS</span></td><td>${rec!=null?'80% of cases decided by '+ds(rec+745):'Enter your receipt date'}</td><td class="n">24.5 mo</td><td class="n">—</td></tr>`);
-$('#eProg').innerHTML=rec!=null?caseProg({receipt:$('#eRec').value},'Your estimated journey',L,true):'';
-$('#eTable').innerHTML=`<caption class="sm mut" style="caption-side:bottom;text-align:left;padding-top:6px">Based on ${esc(scope)}.</caption><thead><tr><th>Step</th><th>Likely window (middle 50%)</th><th class="n">Median wait</th><th class="n">Reports</th></tr></thead><tbody>${rows.join('')}</tbody>`}
-['#eCat','#eChg','#eRec','#ePd'].forEach(s=>$(s).addEventListener('input',renderEstimate));
-try{const sv=JSON.parse(localStorage.getItem('in485est')||'{}');for(const k of['eCat','eChg','eRec','ePd'])if(sv[k])$('#'+k).value=sv[k]}catch(e){}
-['#eCat','#eChg','#eRec','#ePd'].forEach(s=>$(s).addEventListener('change',()=>{try{localStorage.setItem('in485est',JSON.stringify({eCat:$('#eCat').value,eChg:$('#eChg').value,eRec:$('#eRec').value,ePd:$('#ePd').value}))}catch(e){}}));
+/* ---------- Personal estimate + place in line ---------- */
+let whatIf=false;
+function vbNote(cat,chg,pd){if(cat&&VB.fad[cat]){const ci=VBCOL.indexOf(chg),f=VB.fad[cat][ci];const fd=vbDay(f);
+return{blocked:pd!=null&&pd>=fd,html:`<div class="note"><b>Visa Bulletin check (Dec 2026)</b><br>Final Action Date for ${esc(catName(cat))}, ${esc(CHG.find(c=>c[0]===chg)[1])}: <b>${vbTxt(f)}</b>.<br>`+(pd==null?'Enter your priority date to check.':pd<fd?'Your PD is current: a visa number is available now.':`Your PD is <b>not current</b>. USCIS cannot approve your I-485 until the Final Action Date passes ${ds(pd)}, which can take months or years regardless of Indianapolis's speed.`)+'</div>'}}
+if(cat==='IR')return{blocked:false,html:'<div class="note">Immediate relatives have no visa number wait. Your timing depends only on USCIS processing.</div>'};return{blocked:false,html:''}}
+function poolFor(cat){let L=filt(cat,''),scope=cat?catName(cat):'all categories';if(cat&&L.filter(c=>dn(c.approved)!=null||dn(c.notice)!=null).length<10){L=CASES;scope='all categories (too few reports in yours yet)'}return{L,scope}}
+/* Official context: USCIS pending count (Jun 30 2026) and recent receipts/decisions per day from the quarterly reports. */
+const QDAY=91.3,P0=12853;
+const RECV=Q.slice(-4).reduce((a,q)=>a+q[1],0)/4/QDAY;
+const DEC_AVG=Q.slice(-3).reduce((a,q)=>a+q[2]+q[3],0)/3/QDAY;
+function lineHtml(c){const rec=start(c);if(rec==null)return'';const me=c.id||(EDIT&&EDIT.id)||'';
+const others=CASES.filter(x=>!(me&&x.id===me));const waiting=others.filter(x=>dn(x.approved)==null);
+const aheadW=waiting.filter(x=>start(x)<rec).length;const aheadAll=others.filter(x=>start(x)<rec).length;
+const moved=k=>dn(c[k])==null;const behindMoved=others.filter(x=>start(x)>rec&&((moved('notice')&&dn(x.notice)!=null)||(moved('interview')&&dn(x.interview)!=null)||(moved('approved')&&dn(x.approved)!=null))).length;
+const sameCat=waiting.filter(x=>x.cat===c.cat&&start(x)<rec).length;const done=dn(c.approved)!=null;
+let com;if(!others.length)com='<p>No other filers have reported yet, so there is no community line to compare against. It fills in as people add their cases.</p>';
+else if(done)com=`<p>You're approved. ${aheadW} reported case${aheadW===1?'':'s'} filed before yours ${aheadW===1?'is':'are'} still waiting.</p>`;
+else com=`<div class="kpis"><div class="kpi com"><span class="tag com">Community</span><b>#${aheadW+1}</b><span class="sm">Your place among ${waiting.length+1} reported cases still waiting, oldest receipt first</span></div>
+<div class="kpi com"><span class="tag com">Community</span><b>${aheadW}</b><span class="sm">Filed before you and still waiting (${sameCat} in your category)</span></div>
+<div class="kpi com"><span class="tag com">Community</span><b>${aheadAll-aheadW}</b><span class="sm">Filed before you and already approved</span></div>
+<div class="kpi com"><span class="tag com">Community</span><b>${behindMoved}</b><span class="sm">Filed after you but already further along (notice, interview or approval you haven't had)</span></div></div>`;
+let off='';if(!done){const el=(TODAY-rec)/30.44,dm=Math.round(DEC_AVG*30.44),rm=Math.round(RECV*30.44);
+off=`<div class="kpis"><div class="kpi"><span class="tag off">USCIS</span><b>${el.toFixed(1)} mo</b><span class="sm">Your wait so far. USCIS decides 80% of Indianapolis I-485s within 24.5 months</span></div>
+<div class="kpi"><span class="tag off">USCIS</span><b>${P0.toLocaleString('en-US')}</b><span class="sm">I-485s pending at Indianapolis on Jun 30, 2026, all categories</span></div>
+<div class="kpi"><span class="tag off">USCIS</span><b>+${(rm-dm).toLocaleString('en-US')}/mo</b><span class="sm">How fast the pending line grows: about ${rm} filed and ${dm} decided each month lately</span></div>
+<div class="kpi"><span class="tag off">USCIS</span><b>~${(P0/(DEC_AVG*30.44)/12).toFixed(1)} years</b><span class="sm">To decide everything now pending at that pace, if nothing new arrived</span></div></div>
+<p class="sm mut">Why there's no official "number in line": USCIS publishes how many cases are pending, not their filing dates, and Indianapolis does not work strictly oldest-first. About half of its pending I-485s are humanitarian cases, and files transfer in and out. So any exact position from official data would be made up. Your place in line above comes only from community reports.</p>`}
+return`<h3>Where am I in line?</h3>${com}${off}<p class="sm mut">The community numbers come only from people who reported on this site, so they show a small, self-selected slice of Indianapolis.</p>`}
+function personalHtml(c,heading){const rec=start(c);if(rec==null)return'';const gm=!STEPS.some(s=>dn(c[s[0]])!=null);const{L,scope}=poolFor(c.cat);const vb=vbNote(c.cat,c.chg||'ROW',dn(c.pd));
+const rows=STEPS.map(s=>{const[k,lbl,f]=s;const d=dn(c[k]);if(d!=null)return`<tr><td>${lbl}</td><td><span class="tag off">Done</span> ${ds(d)}</td><td class="n">${dur(d-rec)}</td><td class="n">—</td></tr>`;
+if(f&&c[f]===false)return`<tr><td>${lbl}</td><td class="mut">You didn't apply, so it's skipped</td><td class="n">—</td><td class="n">—</td></tr>`;
+if((k==='notice'||k==='interview')&&c.waived)return`<tr><td>${lbl}</td><td class="mut">Waived</td><td class="n">—</td><td class="n">—</td></tr>`;
+const r=km(L,k,f);const a=r.q[.25],m=r.q[.5],b=r.q[.75];let est='—';
+if(m!=null&&r.ev>=5){est=(b!=null&&(a??m)===b)?ds(rec+b):`${ds(rec+(a??m))} – ${b!=null?ds(rec+b):'later'}`;if(b!=null&&rec+b<TODAY)est+=gm?' <span class="tag off">probably done</span>':' <span class="tag warn">later than most</span>'}else if(r.ev<5)est=`<span class="mut">Need ${5-r.ev} more report${5-r.ev>1?'s':''} to estimate</span>`;else est='<span class="mut">Under half of reporters have reached it yet</span>';
+if(vb.blocked&&(k==='approved'||k==='card'))est+='<br><span class="tag warn">Waits for your PD to be current</span>';
+return`<tr><td>${lbl}</td><td>${est}</td><td class="n">${m!=null?dur(m):'—'}</td><td class="n">${r.ev}</td></tr>`});
+if(dn(c.approved)==null)rows.push(`<tr><td><b>Official USCIS benchmark</b> <span class="tag off">USCIS</span></td><td>80% of cases decided by ${ds(rec+745)}</td><td class="n">24.5 mo</td><td class="n">—</td></tr>`);
+return`${heading||''}${vb.html}${caseProg(c,dn(c.approved)!=null?'Your case':'Your estimated journey',L,gm)}
+<div class="scroll"><table class="stack"><caption class="sm mut" style="caption-side:bottom;text-align:left;padding-top:6px">Estimates use ${esc(scope)}: the middle 50% of community reports, counting people still waiting. Steps you skipped are left out. This is a statistical guess, not legal advice.</caption><thead><tr><th>Step</th><th>Your date or likely window</th><th class="n">Median wait</th><th class="n">Reports</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>${lineHtml(c)}`}
+function estFields(){return{cat:$('#eCat').value,chg:$('#eChg').value||'ROW',receipt:$('#eRec').value,pd:$('#ePd').value,eadF:$('#eEad').checked,apF:$('#eAp').checked}}
+function syncEst(){if(!mine||whatIf)return;$('#eCat').value=mine.cat;$('#eChg').value=mine.chg;$('#eRec').value=mine.receipt||'';$('#ePd').value=mine.pd||'';$('#eEad').checked=mine.eadF!==false;$('#eAp').checked=mine.apF!==false;renderEstimate();renderAddEst()}
+function renderEstimate(){const useMine=mine&&!whatIf;const c=useMine?mine:estFields();
+$('#eSrc').innerHTML=useMine?`<div class="note" style="margin-top:14px"><b>Showing your saved case</b>, including every date you reported. Change a field above to try a what-if, or <a href="#add">update your case</a>.</div>`:mine?`<div class="note" style="margin-top:14px">This is a what-if using the fields above. <button type="button" class="ghost" id="backMine" style="min-height:36px;padding:4px 14px;margin-left:6px">Back to my saved case</button></div>`:`<p class="sm mut" style="margin-top:10px">Added your case already? Open your private edit link on this device and this page will use your saved dates automatically.</p>`;
+const bm=$('#backMine');if(bm)bm.addEventListener('click',()=>{whatIf=false;syncEst()});
+$('#eOut').innerHTML=start(c)!=null?personalHtml(c):(c.cat?vbNote(c.cat,c.chg,dn(c.pd)).html:'')+'<p class="mut">Enter your receipt notice date to see your estimate.</p>'}
+function renderAddEst(){const el=$('#addEst');if(!mine||start(mine)==null){el.innerHTML='';return}el.innerHTML='<div class="form" style="margin-top:18px">'+personalHtml(mine,'<h3>Your estimate</h3><p class="sm mut">Built from exactly what you saved. The same view is under <a href="#estimate">My estimate</a>.</p>')+'</div>'}
+['#eCat','#eChg','#eRec','#ePd','#eEad','#eAp'].forEach(s=>$(s).addEventListener('input',()=>{if(mine)whatIf=true;renderEstimate()}));
+['#eEad','#eAp'].forEach(s=>$(s).addEventListener('change',()=>{if(mine)whatIf=true;renderEstimate()}));
+try{const sv=JSON.parse(localStorage.getItem('in485est')||'{}');for(const k of['eCat','eChg','eRec','ePd'])if(sv[k])$('#'+k).value=sv[k];for(const k of['eEad','eAp'])if(k in sv)$('#'+k).checked=!!sv[k]}catch(e){}
+['#eCat','#eChg','#eRec','#ePd','#eEad','#eAp'].forEach(s=>$(s).addEventListener('change',()=>{try{localStorage.setItem('in485est',JSON.stringify({eCat:$('#eCat').value,eChg:$('#eChg').value,eRec:$('#eRec').value,ePd:$('#ePd').value,eEad:$('#eEad').checked,eAp:$('#eAp').checked}))}catch(e){}}));
 
-function renderAll(){renderRoute();renderCommunity();renderEstimate();renderMyProg()}
+function renderAll(){renderRoute();renderCommunity();renderEstimate();renderMyProg();renderAddEst()}
 $('#caseForm').addEventListener('input',()=>renderMyProg());
 
 /* ---------- Form ---------- */
 const DF=['pd','filed','receipt','bio','ead','ap','notice','interview','approved','card'];const BF=['eadF','apF','rfe','waived'];
 function clean(o){const c={cat:CATS.some(x=>x[0]===o.cat)?o.cat:'OTH',chg:CHG.some(x=>x[0]===o.chg)?o.chg:'ROW',pfx:PFX.includes(o.pfx)?o.pfx:'',fo:['IND_NOTICE','IND_LIVE'].includes(o.fo)?o.fo:(o.fo==='OTHER'?'OTHER':'')};
-for(const k of DF)c[k]=typeof o[k]==='string'&&RX.test(o[k])&&dn(o[k])<=TODAY+400?o[k]:'';for(const k of BF)c[k]=!!o[k];return c}
+for(const k of DF)c[k]=typeof o[k]==='string'&&RX.test(o[k])&&dn(o[k])<=TODAY+400?o[k]:'';for(const k of BF)c[k]=!!o[k];if(typeof o.id==='string')c.id=o.id;return c}
 const readForm=()=>{const o={cat:$('#cat').value,chg:$('#chg').value,pfx:$('#pfx').value,fo:$('#fo').value};for(const k of DF)o[k]=$('#'+k).value;for(const k of BF)o[k]=$('#'+k).checked;return clean(o)};
 const fillForm=c=>{$('#fo').value=c.fo||'';$('#attest').checked=true;$('#cat').value=c.cat;$('#chg').value=c.chg;$('#pfx').value=c.pfx||'';for(const k of DF)$('#'+k).value=c[k]||'';for(const k of BF)$('#'+k).checked=!!c[k]};
 function gate(c){if(c.fo==='OTHER')return'This tracker only covers the Indianapolis Field Office. Thanks for checking, but reports from other offices would skew Indiana estimates.';if(!c.fo)return'Please choose which office has your case.';const z=+$('#zip3').value;if(!/^\d{3}$/.test($('#zip3').value)||z<460||z>479)return'This tracker is for Indiana residents (ZIP codes starting 460–479).';if(!$('#attest').checked)return'Please confirm your case is at the Indianapolis Field Office.';return''}
@@ -557,11 +596,11 @@ $('#caseForm').addEventListener('submit',async e=>{e.preventDefault();const c=re
 if($('#hp').value)return;if(!API.ok){$('#formStatus').textContent='Saving is not switched on yet. Please try again later.';return}
 $('#saveBtn').disabled=true;$('#formStatus').textContent='Saving…';
 try{if(EDIT){await API.rpc('update_case',{p_id:EDIT.id,p_token:EDIT.token,p:toDb(c)})}else{const r=await API.rpc('submit_case',{p:toDb(c)});const row=Array.isArray(r)?r[0]:r;saveEdit({id:row.case_id,token:row.edit_token})}
-mine=c;showLink();$('#formStatus').textContent='Saved. Thank you — the charts now include your case.';await loadCases()}
+mine=Object.assign({},c,{id:EDIT.id});whatIf=false;showLink();$('#formStatus').textContent='Saved. Thank you — your estimate is below, and the charts now include your case.';await loadCases();syncEst();const ae=$('#addEst');if(ae.firstChild)ae.scrollIntoView({behavior:'smooth',block:'start'})}
 catch(x){$('#formStatus').textContent=x&&x.msg?x.msg:'Could not save right now. Please try again in a minute.'}
 $('#saveBtn').disabled=false});
 $('#delBtn').addEventListener('click',async()=>{if($('#delBtn').dataset.sure!=='1'){$('#delBtn').dataset.sure='1';$('#delBtn').textContent='Tap again to delete';return}
-try{await API.rpc('delete_case',{p_id:EDIT.id,p_token:EDIT.token});saveEdit(null);mine=null;$('#caseForm').reset();$('#delBtn').hidden=true;$('#linkBox').hidden=true;$('#saveBtn').textContent='Save my case';$('#formStatus').textContent='Your case was removed.';await loadCases()}catch(x){$('#formStatus').textContent='Could not delete right now.'}$('#delBtn').dataset.sure='';$('#delBtn').textContent='Delete my case'});
+try{await API.rpc('delete_case',{p_id:EDIT.id,p_token:EDIT.token});saveEdit(null);mine=null;whatIf=false;$('#addEst').innerHTML='';$('#caseForm').reset();$('#delBtn').hidden=true;$('#linkBox').hidden=true;$('#saveBtn').textContent='Save my case';$('#formStatus').textContent='Your case was removed.';await loadCases()}catch(x){$('#formStatus').textContent='Could not delete right now.'}$('#delBtn').dataset.sure='';$('#delBtn').textContent='Delete my case'});
 $('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#editLink').textContent);$('#copyMsg').textContent='Copied.'}catch(e){$('#copyMsg').textContent='Select the link above and copy it.'}});
 
 /* ---------- Routing ---------- */
@@ -574,7 +613,7 @@ addEventListener('hashchange',()=>{route();if(VIEWS.includes(location.hash.slice
 /* ---------- Database (Supabase) ---------- */
 const DBK=['pd','filed','receipt','bio','ead','ap','notice','interview','approved','card'];
 function toDb(c){const o={fo:c.fo,zip3:$('#zip3').value,cat:c.cat,chg:c.chg,pfx:c.pfx||null,ead_f:c.eadF,ap_f:c.apF,rfe:c.rfe,waived:c.waived};for(const k of DBK)o[k]=c[k]||null;return o}
-function fromDb(r){const o={fo:r.fo,cat:r.cat,chg:r.chg,pfx:r.pfx||'',eadF:r.ead_f,apF:r.ap_f,rfe:r.rfe,waived:r.waived};for(const k of DBK)o[k]=r[k]||'';return clean(o)}
+function fromDb(r){const o={id:r.id||'',fo:r.fo,cat:r.cat,chg:r.chg,pfx:r.pfx||'',eadF:r.ead_f,apF:r.ap_f,rfe:r.rfe,waived:r.waived};for(const k of DBK)o[k]=r[k]||'';return clean(o)}
 async function req(path,opt){const r=await fetch(CONFIG.url+'/rest/v1/'+path,Object.assign({headers:Object.assign({apikey:CONFIG.key,'Content-Type':'application/json'},CONFIG.key.startsWith('eyJ')?{Authorization:'Bearer '+CONFIG.key}:{})},opt));
 if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const err=new Error(m);err.msg=/^[A-Z][^<>]{0,140}$/.test(m)?m:'';throw err}return r.status===204?null:r.json()}
 const API={ok:!!(CONFIG.url&&CONFIG.key),rpc:(fn,body)=>req('rpc/'+fn,{method:'POST',body:JSON.stringify(body)})};
@@ -582,7 +621,7 @@ async function loadCases(){if(!API.ok){$('#routeNote').textContent='Community re
 const timer=setTimeout(()=>{$('#routeNote').textContent='Community data is slow to load. Official figures are still shown.'},10000);
 try{const rows=await req('cases_public?select=*&limit=5000',{method:'GET'});clearTimeout(timer);CASES=rows.map(fromDb).filter(c=>start(c)!=null);renderAll()}
 catch(e){clearTimeout(timer);$('#routeNote').textContent='Community data could not be loaded. Official figures are still shown.'}}
-async function loadMine(){if(!EDIT||!API.ok)return;try{const r=await API.rpc('get_my_case',{p_id:EDIT.id,p_token:EDIT.token});const row=Array.isArray(r)?r[0]:r;if(row){mine=fromDb(row);fillForm(mine);showLink();renderMyProg()}else{saveEdit(null)}}catch(e){}}
+async function loadMine(){if(!EDIT||!API.ok)return;try{const r=await API.rpc('get_my_case',{p_id:EDIT.id,p_token:EDIT.token});const row=Array.isArray(r)?r[0]:r;if(row){mine=fromDb(row);mine.id=EDIT.id;fillForm(mine);showLink();renderMyProg();syncEst()}else{saveEdit(null)}}catch(e){}}
 loadCases();loadMine();
 }
 </script>
