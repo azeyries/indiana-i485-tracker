@@ -133,6 +133,8 @@ footer{background:var(--hero);color:#9fb3c8}
 .hist small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin:1px 0 4px}
 .hn{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px;font-weight:700}
 .more{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}.more summary{font-size:16px}
+.quick{border:2px solid color-mix(in srgb,var(--teal) 45%,transparent)}
+.rank,#addEst{scroll-margin-top:84px}.rank{background:var(--ink);color:var(--bg);border-radius:var(--r);padding:20px 22px;margin:8px 0 14px}.rank b{display:block;font-size:clamp(30px,6vw,44px);line-height:1.1;font-weight:800}.rank span{opacity:.85;font-size:15px}
 .attest{margin-top:22px;padding:12px;border-radius:12px;background:var(--soft)}
 .progbox{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:20px clamp(14px,3vw,26px) 18px;margin:20px 0}
 .progtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
@@ -247,8 +249,24 @@ footer{background:var(--hero);color:#9fb3c8}
 
 <!-- ADD -->
 <section id="v-add" class="band" hidden><div class="wrap">
-<h2>Add or update your case</h2>
-<p><b>Everyone at Indianapolis counts</b>, including people still waiting. Takes about 2 minutes. No name, A-number or receipt number is ever asked for.</p>
+<h2>Add your case</h2>
+<p><b>Everyone at Indianapolis counts</b>, including people still waiting. No name, A-number or receipt number is ever asked for.</p>
+<div id="addEst"></div>
+<form class="form quick" id="quickForm" autocomplete="off" novalidate>
+<h3 class="fh" style="margin-top:0">Quick add <span class="opt">about 30 seconds</span></h3>
+<div class="row2">
+<label>Date USCIS received your I-485<input type="date" id="qRec"><span class="hint">“We received your Form I-485…”</span></label>
+<label>First 3 digits of your ZIP<input id="qZip" inputmode="numeric" maxlength="3" placeholder="462" autocomplete="off"><span class="hint">Only checked, never saved</span></label>
+</div>
+<div class="row2">
+<label>Your latest USCIS update<select id="qStep"><option value="">Nothing since it was received</option><option value="bio">Biometrics / fingerprints taken</option><option value="rfe_date">RFE sent</option><option value="rfe_resp">RFE response received</option><option value="active">Actively reviewing / currently processing</option><option value="notice">Interview scheduled</option><option value="interview">Interview done</option><option value="approved">Case approved</option><option value="card">Green card received</option></select></label>
+<label id="qDateL" hidden>Date of that update<input type="date" id="qDate"></label>
+</div>
+<label class="chk attest"><input type="checkbox" id="qAttest">My case is with the USCIS Indianapolis office, and these are my own dates</label>
+<button type="submit" id="qBtn" style="margin-top:14px">Add my case and see my place in line</button>
+<p class="status" id="qStatus" role="status"></p>
+</form>
+<details class="more" id="fullBox"><summary>Add full details instead <span class="opt">every date, RFE, work permit, category</span></summary>
 <div id="myProg"></div>
 <form class="form" id="caseForm" autocomplete="off" novalidate>
 <div class="ex"><b>Tip:</b> open your case in the USCIS app or my.uscis.gov and copy the dates from your case history. Only <b>4 things are required</b> (marked *). Leave anything that hasn't happened yet blank, and come back later to update it.
@@ -306,13 +324,13 @@ footer{background:var(--hero);color:#9fb3c8}
 </div>
 <p class="status" id="formStatus" role="status"></p>
 </form>
+</details>
 <div id="linkBox" hidden class="form" style="margin-top:18px">
 <h3>Your private edit link</h3>
 <p class="sm">Save this link. It's the only way to update or delete your case from another phone or browser. Anyone with it can edit your case, so don't post it publicly.</p>
 <pre id="editLink"></pre>
 <button type="button" id="copyBtn">Copy link</button> <span id="copyMsg" class="sm mut"></span>
 </div>
-<div id="addEst"></div>
 <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input id="hp" tabindex="-1" autocomplete="off"></label></div>
 <p class="sm mut" style="margin-top:24px">Privacy: reports are public and anonymous. We store only the dates and choices above (not your ZIP), never names, A-numbers, full receipt numbers, emails or IP-linked accounts. The site owner can hide spam or obviously wrong reports.</p>
 </div></section>
@@ -470,7 +488,7 @@ const pct=Math.round(100*(done+(cur>=0?.5:0))/n);
 return`<div class="progbox"><div class="progtop"><b>${esc(title)}</b><span class="sm mut">${cur>=0?`Step ${cur+1} of ${n} · ${esc(items[cur].l)}`:done===n?'All steps complete':''}</span></div><div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><ol class="prog" style="--n:${n}">${items.map(i=>`<li class="${i.s}"><span class="dot"></span><b>${esc(i.l)}</b><small>${esc(i.d||'')}</small></li>`).join('')}</ol></div>`}
 const PSTEPS=[['receipt','Received'],['bio','Biometrics'],['ead','EAD','eadF'],['ap','Advance parole','apF'],['notice','Interview notice'],['interview','Interview'],['approved','Approved'],['card','Green card']];
 function caseProg(c,title,pool,guess){const rec=dn(c.receipt);let curSet=false;
-const items=PSTEPS.map(([k,l,f])=>{const d=dn(c[k]);if(d!=null&&d>TODAY){if(!curSet){curSet=true;return{l,s:'cur',d:'Scheduled '+ds(d)}}return{l,s:'todo',d:'Scheduled '+ds(d)}}if(d!=null)return{l,s:'done',d:ds(d)};if(k==='notice'&&dn(c.interview)!=null)return{l,s:'done',d:'Scheduled'};
+const items=PSTEPS.map(([k,l,f])=>{const d=dn(c[k]);if(d!=null&&d>TODAY){if(!curSet){curSet=true;return{l,s:'cur',d:'Scheduled '+ds(d)}}return{l,s:'todo',d:'Scheduled '+ds(d)}}if(d!=null)return{l,s:'done',d:ds(d)};if(k==='notice'&&dn(c.interview)!=null)return{l,s:'done',d:'Scheduled'};const IMP={bio:['active','notice','interview','approved','card'],notice:['approved','card'],interview:['approved','card'],approved:['card']};if(IMP[k]&&IMP[k].some(x=>{const v=dn(c[x]);return v!=null&&v<=TODAY})&&!(k==='interview'&&c.waived))return{l,s:'done',d:'Done'};
 if(f&&c[f]===false)return{l,s:'skip',d:'Not applied'};if((k==='notice'||k==='interview')&&c.waived)return{l,s:'skip',d:'Waived'};
 let est='',ed=null;if(rec!=null){const r=km(pool,k,f);if(r.ev>=5&&r.q[.5]!=null){ed=rec+r.q[.5];est=(ed<TODAY?'expected ':'est. ')+mo(ed)}else if(k==='approved')est='USCIS 80% by '+mo(rec+745)}
 if(guess&&ed!=null&&ed<TODAY&&!curSet)return{l,s:'done',d:'likely done ~'+mo(ed)};
@@ -617,7 +635,8 @@ function renderEstimate(){const useMine=mine&&!whatIf;const c=useMine?mine:estFi
 $('#eSrc').innerHTML=useMine?`<div class="note" style="margin-top:14px"><b>Showing your saved case</b>, including every date you reported. Change a field above to try a what-if, or <a href="#add">update your case</a>.</div>`:mine?`<div class="note" style="margin-top:14px">This is a what-if using the fields above. <button type="button" class="ghost" id="backMine" style="min-height:36px;padding:4px 14px;margin-left:6px">Back to my saved case</button></div>`:`<p class="sm mut" style="margin-top:10px">Added your case already? Open your private edit link on this device and this page will use your saved dates automatically.</p>`;
 const bm=$('#backMine');if(bm)bm.addEventListener('click',()=>{whatIf=false;syncEst()});
 $('#eOut').innerHTML=start(c)!=null?personalHtml(c):(c.cat?vbNote(c.cat,c.chg,dn(c.pd)).html:'')+'<p class="mut">Enter your receipt notice date to see your estimate.</p>'}
-function renderAddEst(){const el=$('#addEst');if(!mine||start(mine)==null){el.innerHTML='';return}el.innerHTML='<div class="form" style="margin-top:18px">'+personalHtml(mine,'<h3>Your estimate</h3><p class="sm mut">Built from exactly what you saved. The same view is under <a href="#estimate">My estimate</a>.</p>')+'</div>'}
+function renderAddEst(){const el=$('#addEst');if(!mine||start(mine)==null){el.innerHTML='';return}const r=rankOf(mine);
+el.innerHTML=(r?`<div class="rank"><b>You're #${r.pos} of ${r.total}</b><span>Indianapolis filers on this site who are still waiting, oldest receipt date first. It grows as more people add their case, so share the site with your group.</span></div>`:'<div class="rank"><b>Congratulations!</b><span>Your approval helps everyone still waiting.</span></div>')+'<div class="form" style="margin-top:0">'+personalHtml(mine,'<h3>Your estimate</h3><p class="sm mut">Built from what you saved. Open “Add full details” below to add more dates, and the estimate gets sharper.</p>')+'</div>'}
 ['#eCat','#eChg','#eRec','#ePd','#eEad','#eAp'].forEach(s=>$(s).addEventListener('input',()=>{if(mine)whatIf=true;renderEstimate()}));
 ['#eEad','#eAp'].forEach(s=>$(s).addEventListener('change',()=>{if(mine)whatIf=true;renderEstimate()}));
 try{const sv=JSON.parse(localStorage.getItem('in485est')||'{}');for(const k of['eCat','eChg','eRec','ePd'])if(sv[k])$('#'+k).value=sv[k];for(const k of['eEad','eAp'])if(k in sv)$('#'+k).checked=!!sv[k]}catch(e){}
@@ -643,19 +662,34 @@ $('#caseForm').addEventListener('submit',async e=>{e.preventDefault();const c=re
 if($('#hp').value)return;if(!API.ok){$('#formStatus').textContent='Saving is not switched on yet. Please try again later.';return}
 $('#saveBtn').disabled=true;$('#formStatus').textContent='Saving…';
 try{if(EDIT){await API.rpc('update_case',{p_id:EDIT.id,p_token:EDIT.token,p:toDb(c)})}else{const r=await API.rpc('submit_case',{p:toDb(c)});const row=Array.isArray(r)?r[0]:r;saveEdit({id:row.case_id,token:row.edit_token})}
-mine=Object.assign({},c,{id:EDIT.id});whatIf=false;showLink();$('#formStatus').textContent='Saved. Thank you — your estimate is below, and the charts now include your case.';await loadCases();syncEst();const ae=$('#addEst');if(ae.firstChild)ae.scrollIntoView({behavior:'smooth',block:'start'})}
+mine=Object.assign({},c,{id:EDIT.id});whatIf=false;showLink();$('#formStatus').textContent='Saved. Thank you! Your place in line and estimate are at the top of this page.';await loadCases();syncEst();const ae=$('#addEst');if(ae.firstChild)ae.scrollIntoView({behavior:'smooth',block:'start'})}
 catch(x){$('#formStatus').textContent=x&&x.msg?x.msg:'Could not save right now. Please try again in a minute.'}
 $('#saveBtn').disabled=false});
 $('#delBtn').addEventListener('click',async()=>{if($('#delBtn').dataset.sure!=='1'){$('#delBtn').dataset.sure='1';$('#delBtn').textContent='Tap again to delete';return}
-try{await API.rpc('delete_case',{p_id:EDIT.id,p_token:EDIT.token});saveEdit(null);mine=null;whatIf=false;$('#addEst').innerHTML='';$('#caseForm').reset();$('#delBtn').hidden=true;$('#linkBox').hidden=true;$('#saveBtn').textContent='Save my case';$('#formStatus').textContent='Your case was removed.';await loadCases()}catch(x){$('#formStatus').textContent='Could not delete right now.'}$('#delBtn').dataset.sure='';$('#delBtn').textContent='Delete my case'});
+try{await API.rpc('delete_case',{p_id:EDIT.id,p_token:EDIT.token});saveEdit(null);mine=null;whatIf=false;$('#addEst').innerHTML='';$('#caseForm').reset();$('#delBtn').hidden=true;$('#linkBox').hidden=true;$('#saveBtn').textContent='Save my case';$('#formStatus').textContent='Your case was removed.';quickMode();await loadCases()}catch(x){$('#formStatus').textContent='Could not delete right now.'}$('#delBtn').dataset.sure='';$('#delBtn').textContent='Delete my case'});
 $('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#editLink').textContent);$('#copyMsg').textContent='Copied.'}catch(e){$('#copyMsg').textContent='Select the link above and copy it.'}});
+
+/* ---------- Quick add ---------- */
+$('#qStep').addEventListener('change',()=>{$('#qDateL').hidden=!$('#qStep').value});
+function quickMode(){const has=!!EDIT;$('#quickForm').hidden=has;if(has)$('#fullBox').open=true}
+$('#quickForm').addEventListener('submit',e=>{e.preventDefault();const st=$('#qStatus');const say=m=>{st.textContent=m;st.scrollIntoView({behavior:'smooth',block:'center'})};
+const rec=$('#qRec').value,z=$('#qZip').value.trim(),k=$('#qStep').value,d=$('#qDate').value;
+if(!rec)return say('Please enter the date USCIS received your I-485.');
+if(!/^\d{3}$/.test(z)||+z<460||+z>479)return say('This tracker is for Indiana (ZIP codes starting 460–479).');
+if(k&&!d)return say('Please add the date of your latest update.');
+if(!$('#qAttest').checked)return say('Please tick the box to confirm your case is at the Indianapolis office.');
+$('#caseForm').reset();$('#fo').value='IND_LIVE';$('#zip3').value=z;$('#cat').value='OTH';$('#receipt').value=rec;if(k)$('#'+k).value=d;
+$('#attest').checked=true;st.textContent='Saving…';$('#formStatus').textContent='';
+$('#caseForm').requestSubmit();
+const t=setInterval(()=>{const m=$('#formStatus').textContent;if(m&&m!=='Saving…'){clearInterval(t);if(/^Saved/.test(m)){st.textContent='';quickMode()}else{st.textContent=m}}},200)});
+function rankOf(c){const rec=start(c);if(rec==null||dn(c.approved)!=null)return null;const me=c.id||(EDIT&&EDIT.id)||'';const w=CASES.filter(x=>!(me&&x.id===me)&&dn(x.approved)==null&&start(x)!=null);return{pos:w.filter(x=>start(x)<rec).length+1,total:w.length+1}}
 
 /* ---------- Routing ---------- */
 const VIEWS=['now','community','estimate','add','codes','help','about'];
 function route(){const em=location.hash.match(/^#edit=([0-9a-f-]{36})\.([0-9a-f]{32,64})$/);if(em){saveEdit({id:em[1],token:em[2]});history.replaceState(null,'',location.pathname+'#add');setTimeout(loadMine,0)}const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'now';for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
 document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 requestAnimationFrame(()=>{drawQ();drawPd()})}
-addEventListener('hashchange',()=>{route();if(VIEWS.includes(location.hash.slice(1)))$('nav').scrollIntoView({block:'start'})});route();CASES=compiled().slice();renderAll();
+addEventListener('hashchange',()=>{route();if(VIEWS.includes(location.hash.slice(1)))$('nav').scrollIntoView({block:'start'})});route();CASES=compiled().slice();renderAll();quickMode();
 
 /* ---------- Database (Supabase) ---------- */
 const DBK=['pd','filed','receipt','bio','rfe_date','rfe_resp','active','ead','ap','notice','interview','approved','card'];
@@ -668,7 +702,7 @@ async function loadCases(){if(!API.ok){$('#routeNote').textContent='Community re
 const timer=setTimeout(()=>{$('#routeNote').textContent='Community data is slow to load. Official figures are still shown.'},10000);
 try{const rows=await req('cases_public?select=*&limit=5000',{method:'GET'});clearTimeout(timer);CASES=rows.map(fromDb).filter(c=>start(c)!=null).concat(compiled());renderAll()}
 catch(e){clearTimeout(timer);$('#routeNote').textContent='Community data could not be loaded. Official figures are still shown.'}}
-async function loadMine(){if(!EDIT||!API.ok)return;try{const r=await API.rpc('get_my_case',{p_id:EDIT.id,p_token:EDIT.token});const row=Array.isArray(r)?r[0]:r;if(row){mine=fromDb(row);mine.id=EDIT.id;fillForm(mine);showLink();renderMyProg();syncEst()}else{saveEdit(null)}}catch(e){}}
+async function loadMine(){if(!EDIT||!API.ok)return;try{const r=await API.rpc('get_my_case',{p_id:EDIT.id,p_token:EDIT.token});const row=Array.isArray(r)?r[0]:r;if(row){mine=fromDb(row);mine.id=EDIT.id;fillForm(mine);showLink();renderMyProg();syncEst();quickMode()}else{saveEdit(null)}}catch(e){}}
 loadCases();loadMine();
 }
 </script>
