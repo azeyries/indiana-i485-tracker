@@ -192,9 +192,13 @@ footer{background:var(--hero);color:#9fb3c8}
 <div class="kpi off"><span class="tag off">USCIS</span><b>12–16.5 mo</b><span class="sm">EAD (I-765 c9) range; advance parole range 26.5–34 mo (Oct 19, 2026)</span></div>
 </div>
 <h3>Received vs decided per quarter, Indianapolis I-485</h3>
+<div role="group" aria-label="Category" style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px"><button type="button" class="qMode" data-m="all" aria-pressed="true" style="min-height:36px;padding:4px 14px">All categories</button><button type="button" class="qMode ghost" data-m="fam" aria-pressed="false" style="min-height:36px;padding:4px 14px">Family-based (incl. marriage)</button></div>
 <div class="legend"><span><i style="background:var(--mut)"></i>Received</span><span><i style="background:var(--teal)"></i>Approved</span><span><i style="background:var(--red)"></i>Denied</span></div>
 <div class="fig" style="min-height:300px"><svg id="qSvg"></svg></div>
-<p class="sm mut">Source: USCIS quarterly I-485 field office reports, as compiled by VisaVerge. Jan–Mar 2024 and Oct–Dec 2025 not published there. Pending counts shift when files transfer between offices. Of the 12,853 pending, 51% are humanitarian, 29% family-based, 19% employment-based.</p>
+<h3>Pending at the end of each quarter</h3>
+<div class="legend"><span><i style="background:var(--ink)"></i>All categories</span><span><i style="background:var(--teal)"></i>Family-based</span></div>
+<div class="fig" style="min-height:220px"><svg id="pSvg"></svg></div>
+<p class="sm mut">Source: USCIS <a href="https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data">Form I-485 quarterly reports</a>, Indianapolis (INP) row, every quarter USCIS still publishes (Oct 2023 to Jun 2026). Family-based approvals fell from 1,180 in Jul–Sep 2025 to 145 in Apr–Jun 2026 while about 700–800 new family cases arrived each quarter. Pending counts shift when files transfer between offices. Of the 12,853 pending, 51% are humanitarian, 29% family-based, 19% employment-based. <a href="uscis-indianapolis-i485-quarterly.csv">Download the numbers (CSV)</a>.</p>
 
 <h3>Visa Bulletin, December 2026</h3>
 <p>Your priority date (PD) must be earlier than the <b>Final Action Date</b> before USCIS can approve your I-485, no matter how fast Indianapolis is. For December 2026, USCIS uses the <b>Dates for Filing</b> chart to decide who may file. Immediate relatives of U.S. citizens have no PD wait.</p>
@@ -232,7 +236,7 @@ footer{background:var(--hero);color:#9fb3c8}
 <div class="kpi com"><span class="tag com">Community</span><b>41</b><span class="sm">Indianapolis marriage-based cases with a filing date, plus about a dozen reports with only interview or approval dates</span></div>
 <div class="kpi com"><span class="tag com">Community</span><b>1 of 15</b><span class="sm">2026 filers who reported an interview. The other 14 have waited 2–11 months with none scheduled</span></div>
 <div class="kpi com"><span class="tag com">Community</span><b>Jul 9, 2026</b><span class="sm">Latest dated marriage-based approval at Indianapolis anyone reported. None reported from August to Dec 9</span></div>
-<div class="kpi off"><span class="tag off">USCIS</span><b>448</b><span class="sm">I-485 approvals at Indianapolis in Apr–Jun 2026, all categories (909–1,608 per quarter in 2025)</span></div>
+<div class="kpi off"><span class="tag off">USCIS</span><b>145</b><span class="sm">Family-based I-485 approvals at Indianapolis in Apr–Jun 2026, down from 1,180 in Jul–Sep 2025 (448 across all categories)</span></div>
 </div>
 
 <h3>Cohorts by filing month</h3>
@@ -278,7 +282,7 @@ footer{background:var(--hero);color:#9fb3c8}
 <tr><td>Typical total time</td><td>6–8 months for Sep–Dec 2025 filers who were approved (5 cases). Most 2026 filers have no interview yet.</td><td>80% decided within 24.5 months (posted Nov 20, 2026). A screenshot shared in one group shows it was 22 months in September 2026, after 13.5 and 18 earlier.</td></tr>
 <tr><td>Filing to interview</td><td>2–7 months for late-2025 filers who got one. No 2026 filer reported one by 4–11 months, except one in Q1 2026.</td><td>Not published.</td></tr>
 <tr><td>Interview to decision</td><td>Split: 12 decided the same day to 5 days later, 2 (January 2026 interviews) took about 5 months, and 9 were still pending 1–15 months after the interview at last report.</td><td>Not published.</td></tr>
-<tr><td>Office throughput</td><td>Matches the official data: fast through early 2026, then a sharp slowdown.</td><td>Approvals per quarter: 893 (Jan–Mar 2026) and 448 (Apr–Jun 2026), against 2,000–2,200 received. 12,853 pending on Jun 30, 2026.</td></tr>
+<tr><td>Office throughput</td><td>Matches the official data: fast through early 2026, then a sharp slowdown.</td><td>Family-based approvals per quarter: 1,180 (Jul–Sep 2025), 1,016, 577, then 145 (Apr–Jun 2026), against 680–820 family cases received. All categories: 448 approvals vs 2,196 received in Apr–Jun 2026; 12,853 pending on Jun 30, 2026.</td></tr>
 </tbody></table></div>
 <p class="sm mut">Our estimate for someone filing a marriage-based I-485 now: plan for more than a year, and treat the 6–8 month results of late-2025 filers as the fast end, not the norm. The official 24.5-month figure covers all categories, and 51% of Indianapolis's pending cases are humanitarian, so it may overstate marriage-based waits. The community data can't settle that.</p>
 
@@ -463,7 +467,7 @@ footer{background:var(--hero);color:#9fb3c8}
 <h3>Official data used</h3>
 <ul>
 <li><a href="https://egov.uscis.gov/processing-times/">USCIS processing times</a> — Indianapolis I-485, 24.5 months (Nov 20, 2026); I-765/I-131 ranges (Oct 19, 2026).</li>
-<li><a href="https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data">USCIS quarterly I-485 field office data</a>, compiled by <a href="https://www.visaverge.com/uscis-field-offices/indiana/indianapolis/">VisaVerge</a>.</li>
+<li><a href="https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data">USCIS quarterly I-485 field office data</a> (Indianapolis row of each quarterly report, FY2024 Q1 to FY2026 Q3).</li>
 <li><a href="https://travel.state.gov/content/dam/visas/Bulletins/visabulletin_December2026_vF.pdf">Visa Bulletin, December 2026</a> and <a href="https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin">USCIS chart selection</a>.</li>
 <li>API code meanings: CLAIMS 3 and NIEM code tables as reported by <a href="https://permtracker.app/guides/uscis-silent-updates">PermTracker</a>, <a href="https://www.casestatusapi.com/guides/uscis-api-event-codes-decoder">CaseStatusAPI</a> and <a href="https://mycaseshub.com/uscis-api">MyCasesHub</a>.</li>
 </ul></div><div>
@@ -520,14 +524,24 @@ $('#vbTable').innerHTML=`<thead><tr><th>Category</th>${['All others','China','In
 Object.keys(VB.fad).map(k=>`<tr><td><b>${esc(catName(k))}</b></td>${VB.fad[k].map((v,i)=>`<td class="sm"><span style="white-space:nowrap">${vbTxt(v)}</span><br><span class="mut" style="white-space:nowrap">File: ${vbTxt(VB.dff[k][i])}</span></td>`).join('')}</tr>`).join('')+'</tbody>';
 
 /* ---------- Quarterly chart ---------- */
-const Q=[['Oct–Dec 23',1672,1701,168],['Apr–Jun 24',2010,2013,90],['Jul–Sep 24',1933,1805,106],['Oct–Dec 24',2410,1607,91],['Jan–Mar 25',2286,1441,89],['Apr–Jun 25',2743,909,116],['Jul–Sep 25',2429,1608,136],['Jan–Mar 26',2082,893,73],['Apr–Jun 26',2196,448,92]];
-const qs=$('#qSvg');
-const drawQ=()=>{const W=qs.clientWidth,H=qs.clientHeight;if(!W||H<80)return;const L=44,B=40,T=10,max=3000;const cw=(W-L)/Q.length,bw=Math.max(4,cw*.3);const y=v=>T+(H-B-T)*(1-v/max);let g='';
-for(const t of[0,1000,2000,3000])g+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${t?t/1000+'k':0}</text>`;
-Q.forEach(([lab,r,a,d],i)=>{const x=L+i*cw+cw/2;g+=`<rect x="${x-bw-1}" y="${y(r)}" width="${bw}" height="${y(0)-y(r)}" fill="var(--mut)" opacity=".55"><title>${lab}: ${r} received</title></rect><rect x="${x+1}" y="${y(a)}" width="${bw}" height="${y(0)-y(a)}" fill="var(--teal)"><title>${lab}: ${a} approved</title></rect><rect x="${x+1}" y="${y(a+d)}" width="${bw}" height="${y(a)-y(a+d)}" fill="var(--red)"><title>${lab}: ${d} denied</title></rect>`;
-if(W>=520||i%2===0)g+=`<text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="${W<520?10:12}" fill="var(--mut)">${W<520?lab.replace(/–\w+/,''):lab}</text>`});
-const last=Q[Q.length-1];g+=`<text x="${L+(Q.length-.5)*cw+bw+4}" y="${y(last[2]+last[3])-6}" text-anchor="end" font-size="12" font-weight="600" fill="var(--teal)">${last[2]} approved</text>`;
+/* USCIS I-485 quarterly reports, Indianapolis (INP): [label, received, approved, denied, pending, famRecv, famAppr, famDen, famPending] */
+const Q=[['Oct–Dec 23',1672,1701,168,6369,881,860,122,3081],['Jan–Mar 24',1937,1997,82,8482,970,1023,59,4199],['Apr–Jun 24',2010,2013,90,8203,1021,1119,62,3768],['Jul–Sep 24',1933,1805,106,8145,986,1085,68,3603],['Oct–Dec 24',2410,1607,91,8629,1093,889,45,3822],['Jan–Mar 25',2286,1441,89,8722,1147,673,64,4256],['Apr–Jun 25',2743,909,116,9844,1256,565,102,4492],['Jul–Sep 25',2429,1608,136,9561,1170,1180,119,3945],['Oct–Dec 25',2249,1221,110,10124,824,1016,102,3427],['Jan–Mar 26',2082,893,73,11190,800,577,62,3426],['Apr–Jun 26',2196,448,92,12853,683,145,70,3768]];
+const qs=$('#qSvg');let qMode='all';
+const shortLab=lab=>lab.replace(/–\w+/,'');
+const drawQ=()=>{const W=qs.clientWidth,H=qs.clientHeight;if(!W||H<80)return;const fam=qMode==='fam';const D=Q.map(q=>fam?[q[0],q[5],q[6],q[7]]:q.slice(0,4));const L=44,B=40,T=10,max=fam?1500:3000;const ticks=fam?[0,500,1000,1500]:[0,1000,2000,3000];const cw=(W-L)/D.length,bw=Math.max(4,cw*.3);const y=v=>T+(H-B-T)*(1-v/max);let g='';
+for(const t of ticks)g+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${t?t/1000+'k':0}</text>`;
+D.forEach(([lab,r,a,d],i)=>{const x=L+i*cw+cw/2;g+=`<rect x="${x-bw-1}" y="${y(r)}" width="${bw}" height="${y(0)-y(r)}" fill="var(--mut)" opacity=".55"><title>${lab}: ${r} received</title></rect><rect x="${x+1}" y="${y(a)}" width="${bw}" height="${y(0)-y(a)}" fill="var(--teal)"><title>${lab}: ${a} approved</title></rect><rect x="${x+1}" y="${y(a+d)}" width="${bw}" height="${y(a)-y(a+d)}" fill="var(--red)"><title>${lab}: ${d} denied</title></rect>`;
+if(W>=640||i%2===0)g+=`<text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="${W<640?10:12}" fill="var(--mut)">${W<640?shortLab(lab):lab}</text>`});
+const last=D[D.length-1];g+=`<text x="${L+(D.length-.5)*cw+bw+4}" y="${y(last[2]+last[3])-6}" text-anchor="end" font-size="12" font-weight="600" fill="var(--teal)">${last[2]} approved</text>`;
 qs.innerHTML=g};
+document.querySelectorAll('.qMode').forEach(b=>b.addEventListener('click',()=>{qMode=b.dataset.m;document.querySelectorAll('.qMode').forEach(x=>{const on=x===b;x.setAttribute('aria-pressed',on);x.classList.toggle('ghost',!on)});drawQ()}));
+const ps=$('#pSvg');
+const drawP=()=>{const W=ps.clientWidth,H=ps.clientHeight;if(!W||H<80)return;const L=44,B=32,T=14,max=14000;const cw=(W-L)/Q.length;const y=v=>T+(H-B-T)*(1-v/max);const X=i=>L+i*cw+cw/2;let g='';
+for(const t of[0,5000,10000])g+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${t?t/1000+'k':0}</text>`;
+for(const [k,col] of [[4,'var(--ink)'],[8,'var(--teal)']]){g+=`<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${Q.map((q,i)=>X(i)+','+y(q[k])).join(' ')}"/>`;Q.forEach((q,i)=>g+=`<circle cx="${X(i)}" cy="${y(q[k])}" r="3.5" fill="${col}"><title>${q[0]}: ${q[k].toLocaleString()} pending${k===8?' (family-based)':''}</title></circle>`);const l=Q[Q.length-1][k];g+=`<text x="${X(Q.length-1)}" y="${y(l)-9}" text-anchor="end" font-size="12" font-weight="600" fill="${col}">${l.toLocaleString()}</text>`}
+Q.forEach((q,i)=>{if(W>=640||i%2===0)g+=`<text x="${X(i)}" y="${H-B+16}" text-anchor="middle" font-size="${W<640?10:12}" fill="var(--mut)">${W<640?shortLab(q[0]):q[0]}</text>`});
+ps.innerHTML=g};
+new ResizeObserver(drawP).observe(ps);
 new ResizeObserver(drawQ).observe(qs);
 
 /* ---------- Codes ---------- */
@@ -792,7 +806,7 @@ function rankOf(c){const rec=start(c);if(rec==null||dn(c.approved)!=null)return 
 const VIEWS=['now','community','research','estimate','add','codes','help','about'];
 function route(){const em=location.hash.match(/^#edit=([0-9a-f-]{36})\.([0-9a-f]{32,64})$/);if(em){saveEdit({id:em[1],token:em[2]});history.replaceState(null,'',location.pathname+'#add');setTimeout(loadMine,0)}const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'now';for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
 document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-requestAnimationFrame(()=>{drawQ();drawPd()})}
+requestAnimationFrame(()=>{drawQ();drawP();drawPd()})}
 addEventListener('hashchange',()=>{route();if(VIEWS.includes(location.hash.slice(1)))$('nav').scrollIntoView({block:'start'})});route();CASES=compiled().slice();renderAll();quickMode();
 
 /* ---------- Database (Supabase) ---------- */
