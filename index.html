@@ -207,6 +207,7 @@ footer{background:var(--hero);color:#9fb3c8}
 <label>Category<select id="fCat"></select></label>
 <label>Country of chargeability<select id="fChg"></select></label>
 <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="fConf">Only cases confirmed at Indianapolis</label>
+<label class="chk" style="margin:0 0 10px"><input type="checkbox" id="fSite">Only cases entered on this site (hide compiled reports)</label>
 </div>
 <div id="comEmpty" class="note" hidden></div>
 <div class="kpis" id="comKpis"></div>
@@ -374,6 +375,8 @@ footer{background:var(--hero);color:#9fb3c8}
 <p>Reddit (r/USCIS, r/greencard), Trackitt, Lawfully, and similar sites hold many timelines, but their terms forbid copying or scraping their data, so none of it is imported here. Read them yourself, and if you posted your own case there, add it here too.</p>
 <ul><li><a href="https://www.reddit.com/r/USCIS/">r/USCIS</a></li><li><a href="https://www.trackitt.com/">Trackitt</a></li><li><a href="https://www.lawfully.com/">Lawfully</a></li></ul>
 </div></div>
+<h3>Compiled reports</h3>
+<p>Besides cases entered here, a few timelines that Indianapolis filers posted publicly are copied in by hand and marked <span class="tag warn">Compiled</span>. Only dates are kept: no names, usernames or receipt numbers. A compiled case that is still waiting counts only up to the day it was posted. Tick “Only cases entered on this site” under Who is moving to leave them out. If one of them is yours, please add your own case so it stays up to date. Ask the site owner to remove the compiled copy.</p>
 <h3>Limits</h3>
 <ul>
 <li><b>Self-reporting bias.</b> People with long or unusual waits post more. People who finish quickly often never report.</li>
@@ -513,14 +516,21 @@ o.innerHTML=r<=INQ?'<div class="note"><b>Your case is outside normal processing 
 
 /* ---------- Community data ---------- */
 let CASES=[];let mine=null;
+/* Compiled reports: timelines people posted publicly, copied by hand. Dates only: no names, usernames or receipt numbers.
+   asof = the day the timeline was last known to be current (people still waiting are counted only up to then). */
+const COMPILED_RAW=[
+{id:'c-2026-01',src:'Facebook AOS group comment, shared by the site owner',asof:'2026-12-07',fo:'IND_NOTICE',cat:'OTH',chg:'ROW',receipt:'2025-05-07',active:'2026-05-02',notice:'2026-12-02',note:'Interview set for January 2027'},
+{id:'c-2026-02',src:'Facebook AOS group comment, shared by the site owner',asof:'2026-12-07',fo:'IND_LIVE',cat:'OTH',chg:'ROW',receipt:'2026-10-01',rfe_date:'2026-10-06',bio:'2026-10-10',active:'2026-10-27',rfe_resp:'2026-10-29',rfe:true}
+];
+let _comp=null;const compiled=()=>_comp||(_comp=COMPILED_RAW.map(o=>Object.assign(clean(Object.assign({eadF:true,apF:true},o)),{id:o.id,comp:true,src:o.src,asof:o.asof,note:o.note||''})));
 const STEPS=[['bio','Biometrics'],['active','Actively reviewing'],['ead','EAD approved','eadF'],['ap','Advance parole approved','apF'],['notice','Interview notice'],['interview','Interview held'],['approved','I-485 approved'],['card','Green card received']];
 const start=c=>dn(c.receipt)??dn(c.filed);
 function km(list,key,flag){const pts=[];for(const c of list){const s=start(c);if(s==null)continue;if(flag&&c[flag]===false)continue;if((key==='notice'||key==='interview')&&c.waived)continue;const e=dn(c[key]);
-if(e!=null&&e>=s&&e<=TODAY)pts.push([e-s,1]);else if(c.approved&&key!=='card'&&key!=='ead'&&key!=='ap')continue;else pts.push([Math.max(0,TODAY-s),0])}
+if(e!=null&&e>=s&&e<=TODAY)pts.push([e-s,1]);else if(c.approved&&key!=='card'&&key!=='ead'&&key!=='ap')continue;else pts.push([Math.max(0,Math.min(TODAY,dn(c.asof)??TODAY)-s),0])}
 pts.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);let S=1,n=pts.length;const q={};let i=0;
 while(i<pts.length){const t=pts[i][0];let d=0,r=0;while(i<pts.length&&pts[i][0]===t){d+=pts[i][1];r++;i++}if(d){S*=1-d/n;for(const p of[.25,.5,.75])if(q[p]==null&&S<=1-p)q[p]=t}n-=r}
 return{ev:pts.filter(p=>p[1]).length,pend:pts.filter(p=>!p[1]).length,q}}
-const filt=(cat,chg)=>CASES.filter(c=>(!cat||c.cat===cat)&&(!chg||c.chg===chg)&&(!($('#fConf')&&$('#fConf').checked)||c.fo==='IND_NOTICE'));
+const filt=(cat,chg)=>CASES.filter(c=>(!cat||c.cat===cat)&&(!chg||c.chg===chg)&&(!($('#fConf')&&$('#fConf').checked)||c.fo==='IND_NOTICE')&&(!($('#fSite')&&$('#fSite').checked)||!c.comp));
 const COLS={notice:'var(--gold)',interview:'var(--vio)',approved:'var(--teal)',card:'var(--red)'};
 
 function renderRoute(){const MO=30.44;
@@ -534,19 +544,19 @@ st.forEach((x,i)=>{if(x.d==null)return;const px=TW*(x.d/MO)/maxMo;let li=lanes.f
 $('#tlMarks').innerHTML=marks.join('');
 $('#tlLegend').innerHTML=st.map((x,i)=>`<li><span class="n${x.d==null?' na':''}">${i+1}</span><span>${esc(x.l)}<small>${x.d!=null?'Community · '+x.n+' reports':x.n>=5?'Under half have reached it ('+x.n+' so far)':x.n?'Need '+(5-x.n)+' more reports':'No reports yet'}</small></span><em>${x.d!=null?dur(x.d):'—'}</em></li>`).join('')+
 `<li><span class="n off">E</span><span>EAD range<small>USCIS official</small></span><em>12–16.5 mo</em></li><li><span class="n off">✓</span><span>80% of I-485s decided<small>USCIS official, Indianapolis</small></span><em>24.5 mo</em></li>`;
-$('#routeNote').textContent=CASES.length?`Based on ${CASES.length} community reports. Medians count people still waiting, so they aren't biased short.`:'No community reports yet. Numbered markers appear as Indiana filers add their cases.'}
+$('#routeNote').textContent=CASES.length?`Based on ${CASES.length} community reports (${CASES.filter(c=>c.comp).length} compiled from public posts). Medians count people still waiting, so they aren't biased short.`:'No community reports yet. Numbered markers appear as Indiana filers add their cases.'}
 
 
 
 function renderCommunity(){const cat=$('#fCat').value,chg=$('#fChg').value;const L=filt(cat,chg);
 $('#comEmpty').hidden=L.length>0;$('#comEmpty').textContent=CASES.length?'No reports match these filters yet.':'No community reports yet. Be the first: add your case, and the charts here fill in.';
 const cnt=k=>L.filter(c=>dn(c[k])!=null).length;
-$('#comKpis').innerHTML=[['Reports',L.length],['Still waiting',L.filter(c=>dn(c.approved)==null).length],['Interview notices',cnt('notice')],['Approved',cnt('approved')]].map(([t,v])=>`<div class="kpi com"><span class="tag com">Community</span><b>${v}</b><span class="sm">${t}</span></div>`).join('');
+$('#comKpis').innerHTML=[['Reports'+(L.some(c=>c.comp)?` (${L.filter(c=>c.comp).length} compiled)`:''),L.length],['Still waiting',L.filter(c=>dn(c.approved)==null).length],['Interview notices',cnt('notice')],['Approved',cnt('approved')]].map(([t,v])=>`<div class="kpi com"><span class="tag com">Community</span><b>${v}</b><span class="sm">${t}</span></div>`).join('');
 $('#pdLegend').innerHTML=Object.entries(COLS).map(([k,c])=>`<span><i style="background:${c}"></i>${STEPS.find(s=>s[0]===k)[1]}</span>`).join('');
 drawPd();
 const ev=[];for(const c of L)for(const k of['notice','interview','approved','card']){const d=dn(c[k]);if(d!=null)ev.push({d,k,c})}
 ev.sort((a,b)=>b.d-a.d);
-$('#recent').innerHTML='<thead><tr><th>Date</th><th>Step</th><th>Category</th><th>Priority date</th><th>Waited since receipt</th></tr></thead><tbody>'+(ev.slice(0,15).map(e=>{const s=start(e.c);return`<tr><td style="white-space:nowrap">${ds(e.d)}</td><td>${esc(STEPS.find(x=>x[0]===e.k)[1])}</td><td>${esc(catName(e.c.cat))} · ${esc(e.c.chg)}</td><td style="white-space:nowrap">${dn(e.c.pd)!=null?mo(dn(e.c.pd)):'—'}</td><td class="n">${s!=null?dur(e.d-s):'—'}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Nothing reported yet.</td></tr>')+'</tbody>';
+$('#recent').innerHTML='<thead><tr><th>Date</th><th>Step</th><th>Category</th><th>Priority date</th><th>Waited since receipt</th></tr></thead><tbody>'+(ev.slice(0,15).map(e=>{const s=start(e.c);return`<tr><td style="white-space:nowrap">${ds(e.d)}</td><td>${esc(STEPS.find(x=>x[0]===e.k)[1])}</td><td>${esc(catName(e.c.cat))} · ${esc(e.c.chg)}${e.c.comp?' <span class="tag warn" title="'+esc(e.c.src)+'">Compiled</span>':''}</td><td style="white-space:nowrap">${dn(e.c.pd)!=null?mo(dn(e.c.pd)):'—'}</td><td class="n">${s!=null?dur(e.d-s):'—'}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Nothing reported yet.</td></tr>')+'</tbody>';
 $('#stats').innerHTML='<thead><tr><th>Step</th><th class="n">Reached</th><th class="n">Still waiting</th><th class="n">25% by</th><th class="n">Median</th><th class="n">75% by</th></tr></thead><tbody>'+STEPS.map(s=>{const r=km(L,s[0],s[2]);const f=p=>r.q[p]!=null?dur(r.q[p]):r.ev?'not yet':'—';return`<tr><td>${s[1]}${r.ev&&r.ev<10?' <span class="tag warn">small sample</span>':''}</td><td class="n">${r.ev}</td><td class="n">${r.pend}</td><td class="n">${f(.25)}</td><td class="n"><b>${f(.5)}</b></td><td class="n">${f(.75)}</td></tr>`}).join('')+'</tbody>'}
 function drawPd(){const svg=$('#pdSvg');const W=svg.clientWidth,H=svg.clientHeight;if(!W||H<80)return;const L0=filt($('#fCat').value,$('#fChg').value);
 const pts=[];for(const c of L0){const p=dn(c.pd)??dn(c.filed)??dn(c.receipt);if(p==null)continue;for(const k of Object.keys(COLS)){const d=dn(c[k]);if(d!=null)pts.push({x:d,y:p,k})}}
@@ -558,7 +568,7 @@ g+=`<text x="${L}" y="${T}" font-size="11" fill="var(--mut)">PD ↑</text>`;
 for(const p of pts)g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="${COLS[p.k]}" opacity=".85"><title>${STEPS.find(s=>s[0]===p.k)[1]} ${ds(p.x)}, PD ${ds(p.y)}</title></circle>`;
 svg.innerHTML=g}
 const pdObs=new ResizeObserver(drawPd);pdObs.observe($('#pdSvg'));
-['#fCat','#fChg','#fConf'].forEach(s=>$(s).addEventListener('change',renderCommunity));
+['#fCat','#fChg','#fConf','#fSite'].forEach(s=>$(s).addEventListener('change',renderCommunity));
 
 /* ---------- Estimate ---------- */
 /* ---------- Personal estimate + place in line ---------- */
@@ -645,7 +655,7 @@ const VIEWS=['now','community','estimate','add','codes','help','about'];
 function route(){const em=location.hash.match(/^#edit=([0-9a-f-]{36})\.([0-9a-f]{32,64})$/);if(em){saveEdit({id:em[1],token:em[2]});history.replaceState(null,'',location.pathname+'#add');setTimeout(loadMine,0)}const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'now';for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
 document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 requestAnimationFrame(()=>{drawQ();drawPd()})}
-addEventListener('hashchange',()=>{route();if(VIEWS.includes(location.hash.slice(1)))$('nav').scrollIntoView({block:'start'})});route();renderAll();
+addEventListener('hashchange',()=>{route();if(VIEWS.includes(location.hash.slice(1)))$('nav').scrollIntoView({block:'start'})});route();CASES=compiled().slice();renderAll();
 
 /* ---------- Database (Supabase) ---------- */
 const DBK=['pd','filed','receipt','bio','rfe_date','rfe_resp','active','ead','ap','notice','interview','approved','card'];
@@ -656,7 +666,7 @@ if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const err=new Er
 const API={ok:!!(CONFIG.url&&CONFIG.key),rpc:(fn,body)=>req('rpc/'+fn,{method:'POST',body:JSON.stringify(body)})};
 async function loadCases(){if(!API.ok){$('#routeNote').textContent='Community reports are not connected yet. Official figures are shown.';return}
 const timer=setTimeout(()=>{$('#routeNote').textContent='Community data is slow to load. Official figures are still shown.'},10000);
-try{const rows=await req('cases_public?select=*&limit=5000',{method:'GET'});clearTimeout(timer);CASES=rows.map(fromDb).filter(c=>start(c)!=null);renderAll()}
+try{const rows=await req('cases_public?select=*&limit=5000',{method:'GET'});clearTimeout(timer);CASES=rows.map(fromDb).filter(c=>start(c)!=null).concat(compiled());renderAll()}
 catch(e){clearTimeout(timer);$('#routeNote').textContent='Community data could not be loaded. Official figures are still shown.'}}
 async function loadMine(){if(!EDIT||!API.ok)return;try{const r=await API.rpc('get_my_case',{p_id:EDIT.id,p_token:EDIT.token});const row=Array.isArray(r)?r[0]:r;if(row){mine=fromDb(row);mine.id=EDIT.id;fillForm(mine);showLink();renderMyProg();syncEst()}else{saveEdit(null)}}catch(e){}}
 loadCases();loadMine();
